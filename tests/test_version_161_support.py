@@ -45,6 +45,18 @@ class Version161MapSupportTests(unittest.TestCase):
             with self.subTest(key=key):
                 self.dataset(key);self.assertTrue(map_data.is_downloaded(key))
 
+    def test_162_requires_its_own_validated_map(self):
+        self.assertEqual(map_data.suggest_key('1.62'), 'ets2-1.62')
+        self.assertEqual(map_data.suggest_key('1.62', prefer_promods=True), 'promods-2.85')
+        folder, config = self.dataset('promods-2.85')
+        self.assertFalse(map_data.is_downloaded('promods-2.85'))
+        self.write(folder, dict(config, game_version_major_minor='1.62'))
+        self.assertFalse(map_data.is_downloaded('promods-2.85'))
+        self.write(folder, dict(config, game_version_major_minor='1.62', promods_version='2.85'))
+        self.assertTrue(map_data.is_downloaded('promods-2.85'))
+        (folder/'europe-graph.json').unlink()
+        self.assertFalse(map_data.is_downloaded('promods-2.85'))
+
     def test_wrong_game_or_promods_or_validation_rejected(self):
         folder,config=self.dataset()
         changes=(('game_version_major_minor','1.60'),('promods_version','2.83'),
