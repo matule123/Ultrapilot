@@ -118,7 +118,7 @@ Plugins ship as a coordinated application build. Independent mixed-version updat
 - **Steering and timing:** naturalness on every curve and elimination of all long scheduling pauses are not established. Stale or invalid evidence can still trigger a controlled stop or takeover.
 - **Trailer/manoeuvre work:** vehicle-profile compilation, swept-envelope and local-manoeuvre foundations are present, but experimental trailer guidance and general overtaking are not automatically authorized.
 
-For precise scope, see [deferred work](DEFERRED_WORK.md), [Phase 6 results](PHASE6_FINAL_RESULTS.md) and [Phase 7 results](PHASE7_FINAL_RESULTS.md). These reports distinguish offline verification from actual game measurements.
+For precise scope, see [deferred work](DEFERRED_WORK.md), [Phase 6 results](PHASE6_FINAL_RESULTS.md) and [Phase 7 status and archive](PHASE7_FINAL_RESULTS.md). These reports distinguish offline verification from actual game measurements.
 
 ## Development
 

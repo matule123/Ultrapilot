@@ -11,20 +11,20 @@ Release history for individual plugins. See [PLUGIN_VERSIONS.md](PLUGIN_VERSIONS
 - Preserve the exact forward AP middle while its predecessor export is busy, within the same retired-slot byte ceiling. Link a later Engine part to the fully verified immutable predecessor resolution instead of the earlier incomplete manifest; reject corrupted resolutions. Keep original manifests and all completeness/lineage checks.
 - Reserve the existing compact-seal background poll for an inactive AP; an active AP must not occupy its writer with a disabled-plugin rendezvous. A newly sealed case does not inherit a completed predecessor's poll backoff. Keep actual disable delivery, failed-case retry bounds and first-cause evidence unchanged.
 - Bound and reuse exact geometric broad phases and shared prefix calculations; preserve scalar crossing/contact decisions, distinct actor/body identities and original timestamps. Report maximum-population timing separately from the captured-incident input load; no changed freshness or scheduling limits.
-- Qualification and evidence limits: [PHASE7_NOV3_ROUNDABOUT_REPAIR.md](PHASE7_NOV3_ROUNDABOUT_REPAIR.md). No deployment or game verification.
+- Qualification and evidence limits: `PHASE7_NOV3_ROUNDABOUT_REPAIR.md` ([Phase 7](PHASE7_FINAL_RESULTS.md)). No deployment or game verification.
 
 ## November 2 steering preparation and diagnostic quota — unreleased
 
 - Map **1.1.2 → 1.1.3**: distinguish a deferred new calculation from loss of the preceding valid command. Preserve only the last accepted, same-identity packet within its original observation/computation deadlines when a preparation read has not advanced; do not recalculate, retimestamp or republish it. Genuine stale/incoherent/regressing observations and authority changes remain rejected. Keep the bounded deferred-attempt witness in the existing next-tick timing.
 - Core diagnostics: recover active quota occupied by verified standalone dense `devinputs` replays which never received a main incident. Archive original bytes recoverably under their content hash, preserve live references and pending AP prerequisites, and keep all existing active/archive limits and corrupt-source rejection. No ACC/AEB, signal, hold, gearbox, steering controller, DLL or timeout change.
 - Reuse at most two exact-content replay decodes within a single late-assembly export operation, re-reading and hashing current bytes on every access. Preserve all request/lineage/manifest checks and the existing child RSS bound. On the actual stored Engine/AP pair, decoded records fall from 15,188 to 7,594 and profiled assembly time from 39.920 to 25.490 s, with identical assembled bytes; no historical timeout subphase is fabricated.
-- Read-only installed-base audit, disk preflight, old-runtime reproductions and frozen-candidate qualification are recorded in [PHASE7_NOV2_STEERING_AND_CAPTURE.md](PHASE7_NOV2_STEERING_AND_CAPTURE.md). Historical export-timeout inner phase and the six earlier AP capture-failure causes were not stored and remain explicitly unknown. Nothing deployed.
+- Read-only installed-base audit, disk preflight, old-runtime reproductions and frozen-candidate qualification are recorded in `PHASE7_NOV2_STEERING_AND_CAPTURE.md` ([Phase 7](PHASE7_FINAL_RESULTS.md)). Historical export-timeout inner phase and the six earlier AP capture-failure causes were not stored and remain explicitly unknown. Nothing deployed.
 
 ## Evening reactivation recording — 2026-10-29, diagnostic-only candidate
 
 - Preserve exact intermediate observations while the existing incident writer is busy, within the unchanged pinned/rolling byte allowances. Keep original frames, bytes, times and pedal/input links; report real overload explicitly.
 - Admit the non-daemon Engine and daemon Autopilot through the same existing Manager export service. Never wait for an AP prerequisite while holding the export-child admission slot. Retain crash cleanup, bounded retries and immutable late assembly.
-- Independently reject complete-part claims containing actual periodic-stream gaps, even when endpoint timestamps cover the requested window. No ACC, AEB, signal/hold, gearbox, steering, DLL, timeout or plugin VERSION change. See [PHASE7_OCT29_REACTIVATION_RECORDING.md](PHASE7_OCT29_REACTIVATION_RECORDING.md). Historical actor-85 fault-time inputs and exact disk-lock ownership remain unavailable; modeled identity regressions do not reconstruct them.
+- Independently reject complete-part claims containing actual periodic-stream gaps, even when endpoint timestamps cover the requested window. No ACC, AEB, signal/hold, gearbox, steering, DLL, timeout or plugin VERSION change. See `PHASE7_OCT29_REACTIVATION_RECORDING.md` ([Phase 7](PHASE7_FINAL_RESULTS.md)). Historical actor-85 fault-time inputs and exact disk-lock ownership remain unavailable; modeled identity regressions do not reconstruct them.
 - October 31 qualification follow-up: remove the redundant Windows PID census from the supervised daemon's measurement thread while retaining 20 ms local-host and complete external Manager/child RSS sampling. Correct allocating lock-probe call machinery proven to trigger GC in an empty measured critical section. These are qualifier-only corrections; original failed runs are preserved and numeric release gates remain unchanged.
 - Avoid per-row empty shared-input set allocation when pinning an existing simple-record prefix; reuse prepared input ownership and original byte accounting within unchanged budgets. Final installed-base candidate 02 passes both automatic-mode timing/resource gates and exact Engine/AP/pedal coverage; 73 final affected regressions and 11 qualifier checks pass. READY FOR CONTROLLED CAPTURE applies to this diagnostic build only, not the historical ACC behavior or ETS2 verification. Nothing deployed; no plugin VERSION increase.
 
@@ -32,69 +32,69 @@ Release history for individual plugins. See [PLUGIN_VERSIONS.md](PLUGIN_VERSIONS
 
 - Preserve the acquired ACC owner in Engine selection and recognize the same producer-confirmed crossing-model completion at the final positive-write guard. Discard the old positive drive, preserve original clocks/deadlines, and let the next existing ACC tick decide; empty conflict lists or ID continuity alone remain insufficient. Fresh emergency braking retains immediate priority.
 - Complete late exact AP attachments through the existing admitted export child into one hash-linked immutable assembly resolution. Preserve original manifests, capture counters, exact command/range checks, coherent archiving and fixed daemon-safe export/resource limits.
-- Preserve slightly-over-4-KiB expanded decision summaries through the existing bounded compressed format; retain actual error causes within the existing history budget. Merge successive exact retired AP rows within one unchanged 32 MiB slot instead of dropping the active stream on a second disable. No DLL, controller, ACC/AEB tuning, traffic/signal policy, hold, timeout or plugin VERSION change. See [PHASE7_OCT29_TRAFFIC_TRANSITION_AND_ASSEMBLY.md](PHASE7_OCT29_TRAFFIC_TRANSITION_AND_ASSEMBLY.md).
+- Preserve slightly-over-4-KiB expanded decision summaries through the existing bounded compressed format; retain actual error causes within the existing history budget. Merge successive exact retired AP rows within one unchanged 32 MiB slot instead of dropping the active stream on a second disable. No DLL, controller, ACC/AEB tuning, traffic/signal policy, hold, timeout or plugin VERSION change. See `PHASE7_OCT29_TRAFFIC_TRANSITION_AND_ASSEMBLY.md` ([Phase 7](PHASE7_FINAL_RESULTS.md)).
 
 ## Daemon-host diagnostic correction — 2026-10-27, capture-ready; no plugin release
 
 - Route the existing diagnostic background writer through the application's existing non-daemon Manager, with one reserved export slot and fixed entry points. Do not change multiprocessing daemon flags. Bound Windows spawn transfer in one capped shared-memory payload and release admission after an export-child crash.
 - Observe braking/stop/resume/disable episodes without changing their control decisions. Preserve exact overlapping Engine/AP input references, physical pedal calls and linked bounded continuation parts. Deliver the AP seal after disable through a compact background-only request; do not replace historical inputs with that request or with a newly read packet.
-- Preserve immediate original fault replay priority and reject incomplete or damaged assemblies. Earlier tests that checked only assembly rather than full completeness are superseded by strict daemon-host lifecycle tests. Build 10 is not qualified for the live architecture. No ACC, AEB, signal/hold/gearbox, safety timeout, DLL or plugin VERSION change. See [PHASE7_DAEMON_STOP_EPISODES_20261026.md](PHASE7_DAEMON_STOP_EPISODES_20261026.md).
+- Preserve immediate original fault replay priority and reject incomplete or damaged assemblies. Earlier tests that checked only assembly rather than full completeness are superseded by strict daemon-host lifecycle tests. Build 10 is not qualified for the live architecture. No ACC, AEB, signal/hold/gearbox, safety timeout, DLL or plugin VERSION change. See `PHASE7_DAEMON_STOP_EPISODES_20261026.md` ([Phase 7](PHASE7_FINAL_RESULTS.md)).
 - Keep exact journal ownership in the existing bounded primitive codec and defer legacy JSON/compaction work to normalization/export; preserve the original oversize marker contract. Final frozen candidate 26 passes 470 targeted tests / 30 subtests, both actual daemon-host lifecycle modes, maximum-population capacity and original numeric time/resource gates. Eight additional assessment tests preserve mandatory enabled-capture completeness; the explicitly approved off baseline remains time/control-only with its two reported short-journal losses. One nine-file ZIP and installed-base return archive prepared; no deployment or game verification.
 
 ## Combined diagnostic handoff — 2026-10-26, temporary build 10; no plugin release
 
 - Move combined pedal-source expansion/deepcopy and repeated JSON preparation off the control tick. Own the existing packed journal through the verified bounded primitive codec and normalize on the existing one-slot collector worker; preserve exact original source/frame/time/order and external JSON/schema/integrity.
 - Advance the combined cursor only on accepted handoff. Full-queue rejection remains immediate and counted; retries preserve unaccepted writes. The collector test double now returns the real admission acknowledgement. No new queue/worker, SDK/IPC reads, control behavior, timeout, plugin VERSION or approved-budget change.
-- Qualification includes actual bounded worker normalization concurrently with maximum native actor population and incident export. Both automatic modes pass original timing gates; 449 targeted tests and 30 subtests pass. One hash-frozen seven-file candidate and exact installed-original return ZIP prepared, nothing deployed. See [PHASE7_COMBINED_PEDAL_HANDOFF_20261026.md](PHASE7_COMBINED_PEDAL_HANDOFF_20261026.md).
+- Qualification includes actual bounded worker normalization concurrently with maximum native actor population and incident export. Both automatic modes pass original timing gates; 449 targeted tests and 30 subtests pass. One hash-frozen seven-file candidate and exact installed-original return ZIP prepared, nothing deployed. See `PHASE7_COMBINED_PEDAL_HANDOFF_20261026.md` ([Phase 7](PHASE7_FINAL_RESULTS.md)).
 
 ## Approved temporary diagnostic budget — 2026-10-26, no plugin release
 
 - Apply the explicitly approved 64 MiB Engine ring/32 MiB Engine-file bounds only with the approved temporary config; preserve original limits without it, and keep AP at 32 MiB. Bound export concurrency to one child, sample its approved 1,536 MiB RSS ceiling on the existing background wait and retain explicit failure handling.
 - Coalesce optional retention-compression notifications for one 60 Hz period on the passive worker; preserve exact raw ownership, charged limits, weak queue and 32-record batches. No controller wait, safety-timeout, record-format or control-behavior change.
-- Frozen 09 retains complete maximum-load windows and every pedal call without overrides; 444 selected regression tests/30 subtests pass. Original absolute Engine timing still blocks qualification, including an overrun already present in the measured baseline. No final ZIP/deployment and no ACC/plugin VERSION change. See [PHASE7_DIAGNOSTIC_APPROVED_BUDGET_20261026.md](PHASE7_DIAGNOSTIC_APPROVED_BUDGET_20261026.md).
+- Frozen 09 retains complete maximum-load windows and every pedal call without overrides; 444 selected regression tests/30 subtests pass. Original absolute Engine timing still blocks qualification, including an overrun already present in the measured baseline. No final ZIP/deployment and no ACC/plugin VERSION change. See `PHASE7_DIAGNOSTIC_APPROVED_BUDGET_20261026.md` ([Phase 7](PHASE7_FINAL_RESULTS.md)).
 
 ## Diagnostic export overhead — 2026-10-26, not a plugin release
 
 - Preserve canonical JSON hashes through the C encoder instead of per-scalar Python iteration. Keep the verified exact record format, timestamps, identities and integrity checks unchanged.
 - Serialize existing Engine/AP background exports through one bounded admission slot. Wait for the AP prerequisite before admitting Engine; fully verify a late-arriving AP part rather than marking it missing from an earlier presence timeout.
 - Detach bounded owned-row references on seal, deferring dependency/order/gap assembly to the existing export boundary. A sealed but not assembled window is explicitly incomplete. No control, ACC/AEB, signal/hold, timeout or plugin VERSION change.
-- Same-input frozen-runtime timing gates pass for both automatic modes; original child RSS/capacity allowances remain unapproved. No new ZIP or deployment. See [PHASE7_DIAGNOSTIC_EXPORT_OVERHEAD_20261026.md](PHASE7_DIAGNOSTIC_EXPORT_OVERHEAD_20261026.md).
+- Same-input frozen-runtime timing gates pass for both automatic modes; original child RSS/capacity allowances remain unapproved. No new ZIP or deployment. See `PHASE7_DIAGNOSTIC_EXPORT_OVERHEAD_20261026.md` ([Phase 7](PHASE7_FINAL_RESULTS.md)).
 
 ## Simple-record diagnostic proposal — 2026-10-25, not a release
 
 - Independently verify exact primitive values/types, float bits, original clocks and bytes before enabling a simple-record flag in an isolated installed-base candidate. Store one owned record per observation; no rejected live-row repacking, transactional grouping or nested deduplication algorithm is applied.
 - Add a worker-only whitelisted typed-JSON record representation to preserve original tuples/bytes/nonfinite float bits through the existing hashed incident/AP export. Internal primitive ownership copies reject custom reducers; external files never deserialize pickle.
-- Separate no-capture, capture-only and export timing on the same model. Complete model-only 64 MiB ring/32 MiB file probes preserve 30 s pre + 19 s post and 2,067/2,069 exact calls, but original timing gates still fail. Present one explicit memory/disk budget for approval; production quotas stay unchanged and packaging is blocked. No plugin VERSION, control behavior, DLL or timeout change. See [PHASE7_SIMPLE_RECORD_PROPOSAL_20261025.md](PHASE7_SIMPLE_RECORD_PROPOSAL_20261025.md).
+- Separate no-capture, capture-only and export timing on the same model. Complete model-only 64 MiB ring/32 MiB file probes preserve 30 s pre + 19 s post and 2,067/2,069 exact calls, but original timing gates still fail. Present one explicit memory/disk budget for approval; production quotas stay unchanged and packaging is blocked. No plugin VERSION, control behavior, DLL or timeout change. See `PHASE7_SIMPLE_RECORD_PROPOSAL_20261025.md` ([Phase 7](PHASE7_FINAL_RESULTS.md)).
 
 ## Diagnostic-only continuation — 2026-10-25, unfinished; no release
 
 - Add exact ordered pedal callbacks and immutable decision/input references to the existing incident window, alongside the unchanged 64 KiB safety journal. Retain request/start/return, backend result/error and pair evidence; no new SDK/IPC reads, control changes or game-consumption claim.
 - Move large input retention compression to one bounded passive worker, avoid full-window expansion when handing AP evidence to the existing exporter, and replace growing-ring work scans with bounded weak references. Preserve exact hashes, partial/incomplete exports and original timestamps. Internal ownership encoding avoids Python reference-count flags which defeated sharing of equal IPC copies.
-- Qualification is **still BLOCKED**: recording every consumed input exposes nested duplicated data, exceeding the 32 MiB capacity and export-child RSS gate. Current narrow tests are 18 PASS / 1 known failing nested-sharing reproduction. Intermediate 05 ZIP withdrawn; no further final BLOCKED ZIP delivered. Do not deploy any development directory. No plugin VERSION, ACC, DLL, timeout or decision change. See the latest continuation in [PHASE7_DIAGNOSTIC_TRAFFIC_QUALIFICATION_20261025.md](PHASE7_DIAGNOSTIC_TRAFFIC_QUALIFICATION_20261025.md).
+- Qualification is **still BLOCKED**: recording every consumed input exposes nested duplicated data, exceeding the 32 MiB capacity and export-child RSS gate. Current narrow tests are 18 PASS / 1 known failing nested-sharing reproduction. Intermediate 05 ZIP withdrawn; no further final BLOCKED ZIP delivered. Do not deploy any development directory. No plugin VERSION, ACC, DLL, timeout or decision change. See the latest continuation in `PHASE7_DIAGNOSTIC_TRAFFIC_QUALIFICATION_20261025.md` ([Phase 7](PHASE7_FINAL_RESULTS.md)).
 
 ## Temporary diagnostic build 04 — 2026-10-25, populated-traffic qualification
 
 - Preserve exact native binary payloads in incident event manifests with the existing length/SHA-256/raw-byte codec. Retain dense owner receipts by lossless compression within the unchanged 16 KiB receipt budget, and compress the exact immutable Engine JSON on the export worker within the unchanged 16 MiB file quota. Keep 32 MiB input rings, original timestamps, identities, ordering and strict incomplete verdicts.
 - Restore the pre-existing immediate automatic-disable pedal replay on the existing exporter; a new grouped dossier's 10 s tail must not suppress it. Combined, dense steering and original safety export regressions are retained without changing their expectations.
-- Maximum native 40 moving + 40 parked slots, three moving trailer slots, lead change, crossing and signal-wait/resume are modeled. Capacity and AP assembly pass; predeclared timing qualification remains **BLOCKED**. A copy/marshal performance experiment did not establish improvement and was removed. No ACC/plugin VERSION, DLL, control rule, timeout or regulator change. Nothing deployed. Current report: [PHASE7_DIAGNOSTIC_TRAFFIC_QUALIFICATION_20261025.md](PHASE7_DIAGNOSTIC_TRAFFIC_QUALIFICATION_20261025.md).
+- Maximum native 40 moving + 40 parked slots, three moving trailer slots, lead change, crossing and signal-wait/resume are modeled. Capacity and AP assembly pass; predeclared timing qualification remains **BLOCKED**. A copy/marshal performance experiment did not establish improvement and was removed. No ACC/plugin VERSION, DLL, control rule, timeout or regulator change. Nothing deployed. Current report: `PHASE7_DIAGNOSTIC_TRAFFIC_QUALIFICATION_20261025.md` ([Phase 7](PHASE7_FINAL_RESULTS.md)).
 
 ## Temporary diagnostic build 03 — 2026-10-25, fixed-budget capacity correction
 
 - Preserve the existing 32 MiB Engine input-window limit and original sampling/state edges. Large owned input trees now use exact compressed internal retention instead of retaining expanded nested producer copies. Expand and verify them only at the worker/public-inspection boundary; final files keep the existing immutable JSON/raw-byte codec and hashes. No control/SDK timestamp, frame, decision, regulator or timeout changes.
 - Reproduce the previous capacity failure at the same 900-tick/45-second production load (20 Hz traffic publication, 6,960 + 1,720 native bytes, no actors). The former rolling streams retained about 17 seconds, violating the required 30-before/10-after window. Add direct capacity, exact-byte/clock and corruption regressions; the package gate rejects any capacity loss or less than 39.9 seconds on the same test.
-- Keep an additional bounded diagnostic receiver-history margin in the existing AP ring so the later seal publication does not lose the oldest command Engine actually consumed. This changes retained evidence only, within the same byte cap, not command validity. Preserve complete-part validation and strict incomplete flags for genuine loss. Build 03 supersedes build 02; no plugin VERSION or DLL is changed for this temporary diagnostic overlay. See [PHASE7_DIAGNOSTIC_CAPACITY_20261025.md](PHASE7_DIAGNOSTIC_CAPACITY_20261025.md).
+- Keep an additional bounded diagnostic receiver-history margin in the existing AP ring so the later seal publication does not lose the oldest command Engine actually consumed. This changes retained evidence only, within the same byte cap, not command validity. Preserve complete-part validation and strict incomplete flags for genuine loss. Build 03 supersedes build 02; no plugin VERSION or DLL is changed for this temporary diagnostic overlay. See `PHASE7_DIAGNOSTIC_CAPACITY_20261025.md` ([Phase 7](PHASE7_FINAL_RESULTS.md)).
 
 ## Temporary diagnostic build 02 — 2026-10-25, no deployment or plugin release
 
 - Complete exact Autopilot-part delivery for successful braking/wait/green/restart episodes without requiring disable or shutdown. Piggyback bounded diagnostic open/seal requests on the existing traffic publication; capture actual read values, tick locals and finalized commands without extra SDK/IPC reads or control changes.
 - Reuse the existing bounded AP input ring and exporters. Retain exact compressed transactions, validate full command content and immutable request/range identity, and publish the dossier manifest last. Missing, late, failed, corrupt or shutdown-before-seal parts cannot certify completeness; aggregate backend, summary, Engine and AP loss separately.
-- Supersede the earlier build-01 complete-capture blocker. Frozen qualification: 180 tests / 10 subtests, plus 2 worker/shutdown checks. Physical writes and IPC reads match off/on during live export. Existing Engine-capacity/backend-detail losses remain explicit limitations; nothing is deployed or game-verified. Plugin VERSION declarations and DLL are unchanged for this temporary installed-base instrumented overlay. See [PHASE7_INCIDENT_ASSEMBLY_20261025.md](PHASE7_INCIDENT_ASSEMBLY_20261025.md).
+- Supersede the earlier build-01 complete-capture blocker. Frozen qualification: 180 tests / 10 subtests, plus 2 worker/shutdown checks. Physical writes and IPC reads match off/on during live export. Existing Engine-capacity/backend-detail losses remain explicit limitations; nothing is deployed or game-verified. Plugin VERSION declarations and DLL are unchanged for this temporary installed-base instrumented overlay. See `PHASE7_INCIDENT_ASSEMBLY_20261025.md` ([Phase 7](PHASE7_FINAL_RESULTS.md)).
 
 ## Temporary diagnostic review candidate — 2026-10-25, not a plugin release
 
 - Extend the existing PedalJournal and dense replay with bounded original-input windows, state edges, first-intervention receipts, hash-checked grouped dossiers and recoverable closed-incident archival. Isolate large export work in bounded children of the existing exporters; no extra SDK/IPC reads or control authority.
 - The prepared six-file overlay uses the verified installed SDK 1.61 application baseline, excluding the workspace's unfinished Oct18 driving changes. No ACC/Autopilot/other plugin version, DLL, controller, timeout or planner change is released.
-- **REVIEW ONLY / BLOCKED for complete capture:** successful non-disable events can close before the exact AP consumer part is exported; dossier window completeness must not substitute for backend/AP component loss counters. Nothing installed or game-verified. See [PHASE7_DIAGNOSTIC_BUILD_20261025.md](PHASE7_DIAGNOSTIC_BUILD_20261025.md) for the one package, qualification, measured overhead and conditional rollback/deployment procedure.
+- **REVIEW ONLY / BLOCKED for complete capture:** successful non-disable events can close before the exact AP consumer part is exported; dossier window completeness must not substitute for backend/AP component loss counters. Nothing installed or game-verified. See `PHASE7_DIAGNOSTIC_BUILD_20261025.md` ([Phase 7](PHASE7_FINAL_RESULTS.md)) for the one package, qualification, measured overhead and conditional rollback/deployment procedure.
 
 ## Joint crossing, publication and restart handoff — unreleased, 2026-10-18
 
@@ -103,14 +103,14 @@ Release history for individual plugins. See [PLUGIN_VERSIONS.md](PLUGIN_VERSIONS
 - Core/IPC: compare activation/route identity and result order with slot assignment in one Manager-server operation, including malformed Autopilot pedal results. Serialize identity writes with this short server-local commit, without holding a cross-process lock across calculation or I/O. Retired results cannot overwrite the current activation; current producer faults remain visible. Bootloader, SharedState and PluginSDK must be updated together.
 - Autopilot **1.3.4 → 1.3.5**: when Engine's qualified service-brake release overtakes an in-flight input capture, recapture and fully validate the control inputs at most once. Pair current launch/history/SDK evidence instead of declaring a false zero-ratio failure or reusing an old hold intent. Preserve original absolute launch bounds, R/telemetry/identity/backend checks and manual cancellation.
 - Core: publish one immutable admitted resume transition and bind the actual release history/launch witness to existing pedal export, replacing the preceding hold-phase diagnostic attribution. No new collector or budget increase.
-- ACC **1.3.8**, DrivePolicy **1.1.4**, Map **1.1.2** and Turn Signals **1.0.2** implementations/versions and DLL **1.59.5-up-parked-records** are unchanged. No controller gains, 5 m derived signal offset, geometry, steering cadence, 500 ms limit or parking-brake changes. See [PHASE7_JOINT_HANDOFFS_20261018.md](PHASE7_JOINT_HANDOFFS_20261018.md). Historical missing actor geometry/final traffic phase remain explicit; offline evidence is not ETS2 verification.
+- ACC **1.3.8**, DrivePolicy **1.1.4**, Map **1.1.2** and Turn Signals **1.0.2** implementations/versions and DLL **1.59.5-up-parked-records** are unchanged. No controller gains, 5 m derived signal offset, geometry, steering cadence, 500 ms limit or parking-brake changes. See `PHASE7_JOINT_HANDOFFS_20261018.md` ([Phase 7](PHASE7_FINAL_RESULTS.md)). Historical missing actor geometry/final traffic phase remain explicit; offline evidence is not ETS2 verification.
 
 ## Core systemic longitudinal handoff — unreleased, 2026-10-18
 
 - Give the existing traffic producer a single bounded independent cadence instead of leaving required input renewal behind main-loop supervision/GPS/camera work. Keep original native/SDK clocks, one-flight work, coherent packet/presentation publication and authority recheck. Activation consumes the validated producer snapshot without concurrently mutating its reader/selector.
 - Reject an older same-authority result on the existing bounded reread. Permit only the existing zero-drive renewal from a demonstrably newer qualified dependency within the original fixed bound, preserving all other live dependency deadlines, current vehicle validation and the rejection of a genuinely old decision. Never execute or retimestamp the rejected pedals.
 - Retain compact dependency deadlines and current/previous producer phase witnesses in the existing bounded immutable journal/export, without a new collector or enlarged memory limits. Original first faults and final physical gates remain authoritative.
-- Core implementation only: plugin versions and DLL remain unchanged. Historical exact inner blocking operations remain unrecorded; the report separates reproduced defects from unresolved attribution and game acceptance. See [PHASE7_SYSTEMIC_LONGITUDINAL_RELIABILITY_20261018.md](PHASE7_SYSTEMIC_LONGITUDINAL_RELIABILITY_20261018.md).
+- Core implementation only: plugin versions and DLL remain unchanged. Historical exact inner blocking operations remain unrecorded; the report separates reproduced defects from unresolved attribution and game acceptance. See `PHASE7_SYSTEMIC_LONGITUDINAL_RELIABILITY_20261018.md` ([Phase 7](PHASE7_FINAL_RESULTS.md)).
 
 ## Core following, service-hold and indicator reactivation — unreleased, 2026-10-17
 
@@ -118,7 +118,7 @@ Release history for individual plugins. See [PLUGIN_VERSIONS.md](PLUGIN_VERSIONS
 - Keep a narrowly qualified parallel, fully-behind catch-up prediction as a rear warning rather than a forward-brake stop owner. Require observed native boxes, the full existing three-second reference prediction and aligned tractor/trailer headings. Current overlap and forward, crossing, turning or uncertain geometry retain the existing AEB path. This is a model classification, not verified sensor coverage or a collision-free-road certificate.
 - Preserve an admitted positive service-brake chain throughout the existing final 1.5 m response band even when the underspeed PID asks to coast. Do not create a new stationary brake edge. Keep an already admitted ending-green stop committed through that same producer countdown; a genuinely new, qualified green phase can release it through the existing clearance proof.
 - Clear the preceding system-owned hazard latch on a newly accepted pending N/UI activation, allowing the existing indicator writer to turn it off and deliver the requested route indicator. Preserve manual/still-observed hazard priority, single pulses, stable SDK feedback and all activation rejection paths.
-- Core-only implementation: plugin declarations remain ACC 1.3.8, Autopilot 1.3.4, Map 1.1.2, DrivePolicy 1.1.4 and Turn Signals 1.0.2. DLL 1.59.5-up-parked-records is unchanged. No controller gains, 5 m signal offset, steering cadence, 500 ms limit or parking actuation changes. See [PHASE7_FOLLOWING_HOLD_AND_SIGNAL_EXECUTION_20261017.md](PHASE7_FOLLOWING_HOLD_AND_SIGNAL_EXECUTION_20261017.md) for receipt-bound reproductions, historical limits and final verification.
+- Core-only implementation: plugin declarations remain ACC 1.3.8, Autopilot 1.3.4, Map 1.1.2, DrivePolicy 1.1.4 and Turn Signals 1.0.2. DLL 1.59.5-up-parked-records is unchanged. No controller gains, 5 m signal offset, steering cadence, 500 ms limit or parking actuation changes. See `PHASE7_FOLLOWING_HOLD_AND_SIGNAL_EXECUTION_20261017.md` ([Phase 7](PHASE7_FINAL_RESULTS.md)) for receipt-bound reproductions, historical limits and final verification.
 
 ## Core signal-approach completion — unreleased, 2026-10-17
 
@@ -179,7 +179,7 @@ Release history for individual plugins. See [PLUGIN_VERSIONS.md](PLUGIN_VERSIONS
 - Pair departure checks with the current native acquisition before evaluating them; reject discontinuous same-ID motion as clearance. Reproject retained ownership on validated same-authority geometry changes.
 - Stop passive planner mode/voice oscillation after authority is revoked; retain and announce the first emergency once. A short AVOID presentation release delay does not delay pedal or emergency decisions.
 - Preserve compact decisive actor/slot/source-time/contact evidence ahead of optional detail within existing bounded codecs and pedal history. On a full significant-event quota, retain one pending immutable receipt for automatic fault export and stop futile retries. Preserve all original files and existing memory/file budgets.
-- See [PHASE7_ROUNDABOUT_TRAFFIC_INCIDENT_20261014.md](PHASE7_ROUNDABOUT_TRAFFIC_INCIDENT_20261014.md). Original initiating actor poses are missing and the exact first emergency input exceeded the old detail budget; reconstructed examples are not presented as historical poses or game verification. No DLL, geometry, steering, PID, 5 m signal offset, timeout, parking or other plugin release change.
+- See `PHASE7_ROUNDABOUT_TRAFFIC_INCIDENT_20261014.md` ([Phase 7](PHASE7_FINAL_RESULTS.md)). Original initiating actor poses are missing and the exact first emergency input exceeded the old detail budget; reconstructed examples are not presented as historical poses or game verification. No DLL, geometry, steering, PID, 5 m signal offset, timeout, parking or other plugin release change.
 
 ## ACC
 
@@ -191,7 +191,7 @@ Release history for individual plugins. See [PLUGIN_VERSIONS.md](PLUGIN_VERSIONS
 
 - Distinguish a fresh native-source positive moving-actor speed constraint from a terminal conflict stop. Ordinary positive caps feed the existing speed PID; they no longer apply an independent legacy distance brake or create a terminal hold. Missing actors, legacy/unqualified records, source resets, crossing/body conflicts, red signals and other stop causes cannot authorize restart or clear a terminal receipt.
 - Retain the physically admitted continuous service brake at a positive-distance destination planning stop until explicit driver handover. Show the takeover instruction without hazards; do not label standstill as confirmed native GPS completion or silently release unattended holding. Automatic arrival versus manual GPS removal remains blocked by the missing producer lifecycle contract.
-- Preserve original acquisition/authority and moving-constraint ownership in the existing bounded export using literal codec extensions. DrivePolicy stays 1.1.4; the native DLL and other plugins remain unchanged. ACC's concrete consumer correction is versioned below. See the final continuation in [PHASE7_DESTINATION_STOP_AND_ACC_COMPLETION_20261014.md](PHASE7_DESTINATION_STOP_AND_ACC_COMPLETION_20261014.md).
+- Preserve original acquisition/authority and moving-constraint ownership in the existing bounded export using literal codec extensions. DrivePolicy stays 1.1.4; the native DLL and other plugins remain unchanged. ACC's concrete consumer correction is versioned below. See the final continuation in `PHASE7_DESTINATION_STOP_AND_ACC_COMPLETION_20261014.md` ([Phase 7](PHASE7_FINAL_RESULTS.md)).
 
 ## ACC
 
@@ -208,7 +208,7 @@ Release history for individual plugins. See [PLUGIN_VERSIONS.md](PLUGIN_VERSIONS
 - Coordinated core: add protective native-box contact prediction along the current directed route, including observed ego trailers; existing emergency arbitration has immediate precedence. Fixed-articulation/constant-motion prediction is not a verified complete swept envelope, lane/coverage certificate or bumper-distance measurement. No geometry, steering timing, signal offset or parking operation changes.
 - Candidate review: protect against already-observed body overlap even when no complete future route segment remains. Include native parked bodies as explicitly static protective models, without inventing a measured parked speed or clearance. Add same-image revision-12 SDK pedal/load evidence to the existing journal and an offline operating-point estimator; estimates do not automatically alter actuator gains.
 - Candidate safety review: a new incomplete traffic-stop cause cannot inherit qualification from an earlier complete owner set; overflow/reset incompleteness remains latched for the same hold. Report qualified restart capability separately from pending clearance, without relaxing brake ownership or stop release.
-- Preserve the original times and compact ownership/prediction evidence in the existing bounded pedal export; do not reorder existing codec field tables. See [PHASE7_DESTINATION_STOP_AND_ACC_COMPLETION_20261014.md](PHASE7_DESTINATION_STOP_AND_ACC_COMPLETION_20261014.md) for measured scope and explicit unfinished arrival/load-calibration work. DrivePolicy remains 1.1.4; unchanged plugins are not released.
+- Preserve the original times and compact ownership/prediction evidence in the existing bounded pedal export; do not reorder existing codec field tables. See `PHASE7_DESTINATION_STOP_AND_ACC_COMPLETION_20261014.md` ([Phase 7](PHASE7_FINAL_RESULTS.md)) for measured scope and explicit unfinished arrival/load-calibration work. DrivePolicy remains 1.1.4; unchanged plugins are not released.
 
 ### 1.2.1 — unreleased, 2026-10-13
 
@@ -216,7 +216,7 @@ Release history for individual plugins. See [PLUGIN_VERSIONS.md](PLUGIN_VERSIONS
 - Expose a single signed nominal acceleration demand with an exclusive, numerically equivalent actuator mapping. Declare its offline-plant basis explicitly; do not present it as measured ETS2 acceleration, calibrated load compensation or physical jerk. Additional comfort slew candidates were rejected after paired steady-error/jerk regressions.
 - Coordinated core: quarantine a zero, non-emergency invalid ACC result from a previous epoch only inside existing initialization, with original times and non-epoch authority checked. Await the current producer without executing or relabeling its old packet. Current-epoch, stale, future, foreign, nonzero and emergency failures still reject.
 - Coordinated core: retain the first consumed compact traffic brake basis and decisive actor/conflict in the existing long-lived stop receipt/export. Do not infer clearance from zero demand or a heuristic type. A draft that skipped crossing hold was rejected after the unchanged native-crossing/zero-ratio regression failed; original continuous-brake and emergency behavior are preserved. These core changes do not release other plugins or the DLL; the separate DrivePolicy producer fix is recorded below.
-- See [PHASE7_ARRIVAL_RETRY_AND_ACC_ACCELERATION_20261013.md](PHASE7_ARRIVAL_RETRY_AND_ACC_ACCELERATION_20261013.md). GPS disappearance/arrival classification, producer-timed leader anticipation and complete-body AEB remain explicitly blocked; no game verification is claimed.
+- See `PHASE7_ARRIVAL_RETRY_AND_ACC_ACCELERATION_20261013.md` ([Phase 7](PHASE7_FINAL_RESULTS.md)). GPS disappearance/arrival classification, producer-timed leader anticipation and complete-body AEB remain explicitly blocked; no game verification is claimed.
 
 ### 1.2.0 — unreleased, 2026-10-13
 
@@ -237,7 +237,7 @@ Release history for individual plugins. See [PLUGIN_VERSIONS.md](PLUGIN_VERSIONS
 
 - Discard only positive PID integral accumulated for a qualified signal approach when its computed drive was not executed because the shared stop profile selected coast. Keep gains, derivative state, negative integral unwinding, other limits and emergency priority unchanged.
 - Coordinated core follow-up: a freshly confirmed same-head green can transfer a still-moving qualified approach in simple-auto ratio zero to the existing bounded launch owner. Actual forward-started traffic/obstacle brake writes also retain continuous stop ownership without requiring a semaphore. Missing obstacle clearance remains a takeover limitation; disappearance is not permission to restart. ACC implementation and VERSION remain 1.1.9 at the user's request.
-- Coordinated core follow-up, 2026-10-13: at the user's explicit request, change the directed prefab-entry SDK-reference offset from 8 m to 5 m, applied once through the existing target fields. Retain the stopping envelope, pedal controller, continuous brake, green confirmation and safety guards. The remaining 3 m planning component is not a measured truck front; painted-line clearance is still unverified. No ACC implementation or VERSION change. See [PHASE7_FIVE_METRE_STOP_REFERENCE_20261013.md](PHASE7_FIVE_METRE_STOP_REFERENCE_20261013.md).
+- Coordinated core follow-up, 2026-10-13: at the user's explicit request, change the directed prefab-entry SDK-reference offset from 8 m to 5 m, applied once through the existing target fields. Retain the stopping envelope, pedal controller, continuous brake, green confirmation and safety guards. The remaining 3 m planning component is not a measured truck front; painted-line clearance is still unverified. No ACC implementation or VERSION change. See `PHASE7_FIVE_METRE_STOP_REFERENCE_20261013.md` ([Phase 7](PHASE7_FINAL_RESULTS.md)).
 
 ## Map
 
@@ -260,7 +260,7 @@ Release history for individual plugins. See [PLUGIN_VERSIONS.md](PLUGIN_VERSIONS
 
 - Correct the first-brake regression exposed by the full suite: a slow qualified terminal approach still issues the calculated positive brake even before a continuous chain exists. At zero speed in the same terminal zone retain the brake request; Engine's unchanged authorization decides whether it may be written. No return to the moving full-pedal jump, no standstill repositioning, and no plugin version change.
 - Remove the low-speed / fixed 1.5 m full-brake jump from the shared qualified-stop mapping when its stopping envelope is still positive. Retain full demand at exhausted envelope/target, actual continuous-brake holding, red standstill no-drive and original safety/identity checks. No target offset, 6 m + 2 m margin, PID gain, steering, DLL or plugin VERSION change.
-- The paired production-path model improves the measured residual and terminal jerk without extra default-plant pedal reversals; it still stops before the planning target. Historical 2.5514 m causality and physical bumper-to-painted-line placement remain unverified. See [PHASE7_TERMINAL_APPROACH_20261012.md](PHASE7_TERMINAL_APPROACH_20261012.md).
+- The paired production-path model improves the measured residual and terminal jerk without extra default-plant pedal reversals; it still stops before the planning target. Historical 2.5514 m causality and physical bumper-to-painted-line placement remain unverified. See `PHASE7_TERMINAL_APPROACH_20261012.md` ([Phase 7](PHASE7_FINAL_RESULTS.md)).
 
 ## ACC
 
@@ -280,7 +280,7 @@ Release history for individual plugins. See [PLUGIN_VERSIONS.md](PLUGIN_VERSIONS
 - Start a discovered plugin skipped as disabled when the UI later enables it; do not duplicate workers or rescan folders every tick. Release TurnSignals ownership on live disable.
 - Retain native trailer records from the same traffic capture in the existing protective crossing path. Share the bounded observed-lead-departure contract with the physical longitudinal boundary; between Traffic and ACC ticks, coast without old drive instead of requiring a departed target's missing speed cap. Retain original lease revalidation and other brake/emergency floors.
 - Preserve manual/hazard indicator priority at the actual Controller boundary and store the compact immutable departure receipt in the existing decision/history codec without new reads or larger budgets.
-- Historical collision actors and truck-front/physical-stop-line geometry remain unavailable; no guessed stop offset or safe-gap certification was added. Existing significant-event quota is full and originals are untouched. No DLL, steering, geometry, PID, timeout or unrelated plugin-version change. See [PHASE7_JOINT_TRAFFIC_AND_INDICATORS_20261011.md](PHASE7_JOINT_TRAFFIC_AND_INDICATORS_20261011.md) for before/after reproductions and partial offline scope; not game verified.
+- Historical collision actors and truck-front/physical-stop-line geometry remain unavailable; no guessed stop offset or safe-gap certification was added. Existing significant-event quota is full and originals are untouched. No DLL, steering, geometry, PID, timeout or unrelated plugin-version change. See `PHASE7_JOINT_TRAFFIC_AND_INDICATORS_20261011.md` ([Phase 7](PHASE7_FINAL_RESULTS.md)) for before/after reproductions and partial offline scope; not game verified.
 
 ## ACC
 
@@ -294,7 +294,7 @@ Release history for individual plugins. See [PLUGIN_VERSIONS.md](PLUGIN_VERSIONS
 
 - Validate the consumed vehicle speed and observation before planning. Expected missing startup telemetry publishes an invalid zero-brake/no-plan packet without throwing `KeyError: 'speed'`, exhausting bounded worker restart attempts or leaving every later N without a Policy producer.
 - Keep Policy required while evidence is unavailable; revoke its previous plan and wait for a real valid SDK acquisition. Do not fabricate zero speed, renew old observations or clear a current control failure. Same-instance worker recovery and Map-to-Controller activation are verified offline for simple and real automatic modes.
-- Retain the approved 5 m stop reference, distance stop profile, signal hold/restart, emergency priority and existing lane geometry. No DLL, Map, Autopilot or TurnSignals implementation change. See [PHASE7_ARRIVAL_RETRY_AND_ACC_ACCELERATION_20261013.md](PHASE7_ARRIVAL_RETRY_AND_ACC_ACCELERATION_20261013.md).
+- Retain the approved 5 m stop reference, distance stop profile, signal hold/restart, emergency priority and existing lane geometry. No DLL, Map, Autopilot or TurnSignals implementation change. See `PHASE7_ARRIVAL_RETRY_AND_ACC_ACCELERATION_20261013.md` ([Phase 7](PHASE7_FINAL_RESULTS.md)).
 
 ### 1.1.3 — unreleased, 2026-10-11
 
@@ -313,7 +313,7 @@ Release history for individual plugins. See [PLUGIN_VERSIONS.md](PLUGIN_VERSIONS
 
 - Core: retain a positive <=25 m GPS route; distinguish moving destination approach from its physically acknowledged terminal brake chain. Normal release requires a fresh positive remainder within the existing arrival radius and acknowledged terminal reserve, standstill, current identity and no competing stop/fault. Zero/removal is never promoted to success; no automatic parking brake or unattended hill-hold promise.
 - Existing diagnostic source captures the already-consumed GPS distance/time as additive immutable fields. Indexed codec tables, fixed budgets and source timestamps remain unchanged. Freeze the original red-approach test baseline from its hash-verified backup so later installations cannot silently replace the counterfactual.
-- No steering/geometry/500 ms change or DLL replacement. The actual semaphore front/painted-line reserve and historical second-roundabout brake producer remain unproven; this is a partial offline correction, not complete game verification. See [PHASE7_DESTINATION_AND_APPROACH_REVIEW_20261011.md](PHASE7_DESTINATION_AND_APPROACH_REVIEW_20261011.md).
+- No steering/geometry/500 ms change or DLL replacement. The actual semaphore front/painted-line reserve and historical second-roundabout brake producer remain unproven; this is a partial offline correction, not complete game verification. See `PHASE7_DESTINATION_AND_APPROACH_REVIEW_20261011.md` ([Phase 7](PHASE7_FINAL_RESULTS.md)).
 
 ## ACC
 
@@ -333,26 +333,26 @@ Release history for individual plugins. See [PLUGIN_VERSIONS.md](PLUGIN_VERSIONS
 
 - Separate a locked moving approach from terminal continuous service-brake authority. Allow a fresh same-head/profile decision to coast or recover from excessive early slowing; only actual forward-started positive writes qualify terminal braking/holding. Preserve physical sequence, identity, green confirmation, cancellation and negative safety checks.
 - Preserve the existing full terminal request, including when the response reserve exhausts the stopping envelope; do not let a squared-speed demand fade against idle load at a zero-speed target. The final Engine gate also enforces the current qualified signal ceiling between producer ticks.
-- No parking writes, source retimestamping, 500 ms increase, steering/geometry change, DLL replacement or new collector. Read [PHASE7_RED_APPROACH_PROFILE_20261011.md](PHASE7_RED_APPROACH_PROFILE_20261011.md) for retained Oct 11 evidence, pre-fix failures, paired uncalibrated models, nonuniform jerk results and the missing first-brake historical inputs. Not game verified.
+- No parking writes, source retimestamping, 500 ms increase, steering/geometry change, DLL replacement or new collector. Read `PHASE7_RED_APPROACH_PROFILE_20261011.md` ([Phase 7](PHASE7_FINAL_RESULTS.md)) for retained Oct 11 evidence, pre-fix failures, paired uncalibrated models, nonuniform jerk results and the missing first-brake historical inputs. Not game verified.
 
 ## Core prior-activation Traffic initialization — unreleased, 2026-10-10
 
 - Publish the existing fixed activation/first-command bound with its exact authority; share initialization classification between Autopilot and the physical Engine. A still-valid prior-activation producer value is rejected without prematurely revoking the new request, only while all other identities match.
 - Keep throttle zero before a current Traffic publication, never execute or relabel the old packet, and continue without another N after current validated data. Preserve supported continuous service braking, emergency priority and genuine missing/stale/future/foreign/R/backend rejection. Clear the bound on cancellation or first real accepted decision; never renew it per tick.
-- Keep existing 0.5 s/2.5 s initialization and 500 ms evidence limits, original times, controllers, geometry and DLL. No plugin implementation/version change. Correct historical rejected epoch to 8145579392300; exact IPC ordering remains unrecorded. See [PHASE7_REACTIVATION_TRAFFIC_20261010.md](PHASE7_REACTIVATION_TRAFFIC_20261010.md) for the five pre-fix failures and final integration results. Not game verified.
+- Keep existing 0.5 s/2.5 s initialization and 500 ms evidence limits, original times, controllers, geometry and DLL. No plugin implementation/version change. Correct historical rejected epoch to 8145579392300; exact IPC ordering remains unrecorded. See `PHASE7_REACTIVATION_TRAFFIC_20261010.md` ([Phase 7](PHASE7_FINAL_RESULTS.md)) for the five pre-fix failures and final integration results. Not game verified.
 
 ## Core signal phase and moving clearance — unreleased, 2026-10-10
 
 - Preserve original native countdown, yellow direction, acquisition/generation and phase plan through qualified selection and existing bounded pedal history/export. Append history fields without changing indexed source-codec keys or memory budgets.
 - Forecast the qualified head's current green using directed extent, current speed, capped planning dynamics and explicit unmeasured clearance allowances. Use the existing shared stop envelope for insufficient green; distinguish preferred deceleration onset from the full-brake planning bound. A planning dilemma coasts without granting future-green clearance; emergencies and red remain effective.
 - Clear a signal-only continuous braking commitment during forward motion after two fresh same-head green acquisitions and final source/identity/deadline validation. Restore the current decision and its diagnostic source; preserve other stop reasons and the existing bounded standstill restart.
-- No controller gains, steering cadence, geometry, 500 ms limits, DLL or plugin implementation/version changes. Offline counterexamples, 48 paired plant cases, nonuniform jerk changes and the still-open manual-reactivation/initial-red evidence limits are documented in [PHASE7_SIGNAL_APPROACH_TIMING_20261010.md](PHASE7_SIGNAL_APPROACH_TIMING_20261010.md).
+- No controller gains, steering cadence, geometry, 500 ms limits, DLL or plugin implementation/version changes. Offline counterexamples, 48 paired plant cases, nonuniform jerk changes and the still-open manual-reactivation/initial-red evidence limits are documented in `PHASE7_SIGNAL_APPROACH_TIMING_20261010.md` ([Phase 7](PHASE7_FINAL_RESULTS.md)).
 
 ## Core scoped-native signal direction — unreleased, 2026-10-10
 
 - Remove the extra 180-degree reversal from schema-3 actor-forward direction in binding and coverage. Original PPD 25 coordinates/quaternions and the native packing prove that the recorded ID 3 pose is opposite to our group-1 passage; do not remap its ID or treat its green as clearance.
 - Preserve exact placed ownership, route/group/lifecycle, original producer times, distance-aware unknown approach, 500 ms freshness, continuous service hold and same-signal green confirmation. No new regulator, geometry, producer schema, DLL or plugin release.
-- Verify the own-head stop/restart model through reader, Policy/ACC, Autopilot, Engine and physical test writes in both automatic modes. Unknown authored-object kinds remain uncertainty. See [PHASE7_SIGNAL_NATIVE_DIRECTION_20261010.md](PHASE7_SIGNAL_NATIVE_DIRECTION_20261010.md) for historical/model boundaries and the consistent runtime package.
+- Verify the own-head stop/restart model through reader, Policy/ACC, Autopilot, Engine and physical test writes in both automatic modes. Unknown authored-object kinds remain uncertainty. See `PHASE7_SIGNAL_NATIVE_DIRECTION_20261010.md` ([Phase 7](PHASE7_FINAL_RESULTS.md)) for historical/model boundaries and the consistent runtime package.
 
 ## ACC
 
@@ -371,7 +371,7 @@ Release history for individual plugins. See [PLUGIN_VERSIONS.md](PLUGIN_VERSIONS
 - Replace distance-independent takeover for proven owned entries with a bounded uncertain approach and the existing stopping reserve. Missing entry/speed evidence remains fail-closed; no nearest-head control or invented stop line is introduced.
 - Prepare at most 128 fixed-field ownership scopes, reject proven foreign placement fallback only for complete metadata, retain one unresolved dependency on disappearance and invalidate it on authority/lifecycle change.
 - Preserve already-compared LaneId/progress/publication and native head ownership/target/reserve in the existing bounded incident receipt, including priority evidence after optional detail overflow; keep historical schema-1 decoding and unchanged collector budgets.
-- Label pending unassigned detection separately in the HUD. Qualified red/continuous service hold/fresh same-signal green/restart and other stop blockers remain unchanged. No new Autopilot/Map release, DLL change or game confirmation. See [PHASE7_SIGNAL_DISTANCE_CONTRACT_20261010.md](PHASE7_SIGNAL_DISTANCE_CONTRACT_20261010.md).
+- Label pending unassigned detection separately in the HUD. Qualified red/continuous service hold/fresh same-signal green/restart and other stop blockers remain unchanged. No new Autopilot/Map release, DLL change or game confirmation. See `PHASE7_SIGNAL_DISTANCE_CONTRACT_20261010.md` ([Phase 7](PHASE7_FINAL_RESULTS.md)).
 
 ## Unreleased packet-renewal fix — 2026-10-10 (no new plugin release)
 
@@ -381,14 +381,14 @@ Release history for individual plugins. See [PLUGIN_VERSIONS.md](PLUGIN_VERSIONS
 - Existing Map packets and Autopilot replay/timing rows retain fixed-size reference subphase times without additional SDK/IPC reads or per-tick INFO logs.
 - Map checks the existing single-slot evidence worker before fetching profile/traffic arguments that would be discarded while it is occupied. The actual offer/harvest validation, worker count and queue bound are unchanged.
 - Existing packets carry one explicitly sequenced previous completed Map tick, including CPU, publication completion, post-publication work and gap. Normal plugin-stop and combined exports retain this evidence on successful episodes with immutable executor/source binding; no separate collector or timestamp refresh.
-- Autopilot 1.3.3 / Map 1.1.1 declarations are retained by explicit user instruction; not a new release or game reliability certificate. Historical 620/477 ms internal stalls are not fully attributed. See [PHASE7_PACKET_REFRESH_RELIABILITY_20261010.md](PHASE7_PACKET_REFRESH_RELIABILITY_20261010.md).
+- Autopilot 1.3.3 / Map 1.1.1 declarations are retained by explicit user instruction; not a new release or game reliability certificate. Historical 620/477 ms internal stalls are not fully attributed. See `PHASE7_PACKET_REFRESH_RELIABILITY_20261010.md` ([Phase 7](PHASE7_FINAL_RESULTS.md)).
 
 ## Autopilot
 
 ### 1.3.3 — 2026-10-09
 
 - Share the existing 2.5/s service-brake rise constant with the final acknowledged hold floor. Retain continuous positive braking, emergency/drift priority and the established red/green restart contract; controller gains and freshness limits are unchanged.
-- Paired modeled stop tests reduce near-standstill jerk at 35/50 km/h without an entry overrun. This is not confirmation of loaded hill holding or SDK consumption in ETS2. See [PHASE7_SIGNAL_AND_TRAFFIC_COMPLETION_20261009.md](PHASE7_SIGNAL_AND_TRAFFIC_COMPLETION_20261009.md).
+- Paired modeled stop tests reduce near-standstill jerk at 35/50 km/h without an entry overrun. This is not confirmation of loaded hill holding or SDK consumption in ETS2. See `PHASE7_SIGNAL_AND_TRAFFIC_COMPLETION_20261009.md` ([Phase 7](PHASE7_FINAL_RESULTS.md)).
 
 ## Map
 
@@ -410,7 +410,7 @@ Release history for individual plugins. See [PLUGIN_VERSIONS.md](PLUGIN_VERSIONS
 
 - Treat an actually observed, forward route-aligned head with unproven directed assignment as a technical takeover requirement, not optional empty perception. Use the same coverage predicate as the final Engine boundary; inhibit propulsion, retain the first cause and do not resume automatically after technical loss.
 - Preserve stronger fresh emergency demand when entering the existing safety stop. A coverage error cannot downgrade current emergency braking to the normal 0.70 safety floor. Regulators, steering cadence, launch and green-confirmation timings are unchanged.
-- See [PHASE7_SIGNAL_COVERAGE_AND_BRAKE_REVIEW_20261009.md](PHASE7_SIGNAL_COVERAGE_AND_BRAKE_REVIEW_20261009.md): offline repairs do not establish live signal coverage or the historical brake source, so the complete incident task remains blocked.
+- See `PHASE7_SIGNAL_COVERAGE_AND_BRAKE_REVIEW_20261009.md` ([Phase 7](PHASE7_FINAL_RESULTS.md)): offline repairs do not establish live signal coverage or the historical brake source, so the complete incident task remains blocked.
 
 ## Core/UI signal coverage — unreleased, 2026-10-09
 
@@ -424,7 +424,7 @@ Release history for individual plugins. See [PLUGIN_VERSIONS.md](PLUGIN_VERSIONS
 ### 1.3.1 — 2026-10-08
 
 - Reject unavailable confirmed transmission-mode evidence with its original cause before the zero-ratio fallback. A temporary observer failure is no longer reported as loss of forward gear; returning evidence does not automatically restore a technically disabled activation.
-- Preserve the first intervention through Engine release/export. Lateral and speed regulators, steering cadence, launch commands, freshness limits and reverse protections are unchanged. See [PHASE7_SIGNAL_APPROACH_CONSISTENCY_20261008.md](PHASE7_SIGNAL_APPROACH_CONSISTENCY_20261008.md) for offline verification and unresolved historical evidence.
+- Preserve the first intervention through Engine release/export. Lateral and speed regulators, steering cadence, launch commands, freshness limits and reverse protections are unchanged. See `PHASE7_SIGNAL_APPROACH_CONSISTENCY_20261008.md` ([Phase 7](PHASE7_FINAL_RESULTS.md)) for offline verification and unresolved historical evidence.
 
 ## Core signal/approach consistency — unreleased, 2026-10-08
 
@@ -440,13 +440,13 @@ Release history for individual plugins. See [PLUGIN_VERSIONS.md](PLUGIN_VERSIONS
 - Remove the remaining metadata-free geometric signal-control fallback. Keep unassigned head detection separate from an authored directed control entry and an actually observed qualified signal; label an unobserved entry explicitly in the HUD.
 - Preserve an acknowledged forward-started planned service-brake chain while approaching without a signal lock, through producer changes and zero demands. Use the existing same-entry positive distance profile, then acquire a recovered actual red/yellow receipt for the same passage/ID before permitting confirmed green restart. Preserve current SDK/command/identity checks, reverse/motion rejection and the original first stop evidence.
 - Keep the selected producer's causal reason at the final longitudinal boundary. Preserve consumed signal fields and missing-head stop geometry in the existing bounded journal; sub-budget optional crossing/display attribution and mark its loss instead of silently erasing the whole input.
-- Verify actual producers/Controller writes, both automatic modes, repeat cycles, export integrity and read-only installed-runtime baseline comparisons. Normal-red braking, sixteen steering cases and twelve comfort cases remain numerically unchanged. No plugin implementation/version changes in this continuation. See [PHASE7_SIGNAL_STOP_LIFECYCLE_20261008.md](PHASE7_SIGNAL_STOP_LIFECYCLE_20261008.md) for measurements and separate unresolved historical incidents.
+- Verify actual producers/Controller writes, both automatic modes, repeat cycles, export integrity and read-only installed-runtime baseline comparisons. Normal-red braking, sixteen steering cases and twelve comfort cases remain numerically unchanged. No plugin implementation/version changes in this continuation. See `PHASE7_SIGNAL_STOP_LIFECYCLE_20261008.md` ([Phase 7](PHASE7_FINAL_RESULTS.md)) for measurements and separate unresolved historical incidents.
 
 ## Core diagnostics — unreleased, 2026-10-07
 
 - Extend the existing automatic PedalJournal incident with a fixed-budget thirty-second decision history: at most 10 Hz regular samples, ordered state changes and explicit between-sample physical-edge aggregates. Preserve the detailed 64 KiB journal, original SDK/command times and exact owned identity references.
 - Retain release provenance from actual Controller calls, including hotkey/shutdown calls outside a flush, and preserve the first intervention through subsequent safety writes. Keep requested/selected/physical/SDK evidence distinct; do not infer game consumption or fill missing measurements with zero.
-- Export the owned history through the existing single-job background replay writer; retain independent coverage/loss metadata and reject malformed history references/order. Combined and dense steering exports remain available. No controller, arbitration, timeout or plugin implementation changes in this continuation; Autopilot remains at its already pending 1.3.0. See [PHASE7_PEDAL_HISTORY_20261007.md](PHASE7_PEDAL_HISTORY_20261007.md).
+- Export the owned history through the existing single-job background replay writer; retain independent coverage/loss metadata and reject malformed history references/order. Combined and dense steering exports remain available. No controller, arbitration, timeout or plugin implementation changes in this continuation; Autopilot remains at its already pending 1.3.0. See `PHASE7_PEDAL_HISTORY_20261007.md` ([Phase 7](PHASE7_FINAL_RESULTS.md)).
 
 ## Autopilot
 
@@ -454,14 +454,14 @@ Release history for individual plugins. See [PLUGIN_VERSIONS.md](PLUGIN_VERSIONS
 
 - Add bounded diagnostic provenance to the existing longitudinal command: the exact producer inputs, brake requests, original truck observation, decision sequence and consumed EcoDrive preference. Pedal arbitration, regulator outputs and validity checks are unchanged.
 - Export sealed dense replay buffers through a single bounded background job; forward the existing first intervention receipt to Engine without additional diagnostic SDK reads. Ordinary startup also retains the existing PedalJournal and exports a hash-checked longitudinal boundary incident on automatic disable without manual arming.
-- Keep actual write order/results, rejected inputs and post-fault safe writes separate from SDK response. Reuse combined export and its cursor without draining the incident ring. Explicitly report dropped events, unavailable fields and incomplete evidence. See [PHASE7_AUTOMATIC_PEDAL_EVIDENCE_20261007.md](PHASE7_AUTOMATIC_PEDAL_EVIDENCE_20261007.md).
+- Keep actual write order/results, rejected inputs and post-fault safe writes separate from SDK response. Reuse combined export and its cursor without draining the incident ring. Explicitly report dropped events, unavailable fields and incomplete evidence. See `PHASE7_AUTOMATIC_PEDAL_EVIDENCE_20261007.md` ([Phase 7](PHASE7_FINAL_RESULTS.md)).
 
 ## Autopilot
 
 ### 1.2.3 — 2026-10-07
 
 - Publish the original bound SDK positive-ratio observation after validation, separately from Engine's committed output history. The common drivetrain transition can consume it only for a fresh zero-pedal forward coast with matching activation/route and the existing fixed zero-ratio bound; it never grants neutral propulsion or renews source time.
-- Retain compact compared observation/history fields in the first ratio-fault receipt. Preserve launch, continuous service braking, qualified green restart and all reverse/freshness/identity controls. See [PHASE7_COAST_AND_SIGNAL_SCOPE_20261007.md](PHASE7_COAST_AND_SIGNAL_SCOPE_20261007.md) for offline evidence and unresolved historical brake-source attribution.
+- Retain compact compared observation/history fields in the first ratio-fault receipt. Preserve launch, continuous service braking, qualified green restart and all reverse/freshness/identity controls. See `PHASE7_COAST_AND_SIGNAL_SCOPE_20261007.md` ([Phase 7](PHASE7_FINAL_RESULTS.md)) for offline evidence and unresolved historical brake-source attribution.
 
 ## Core/UI fixes — unreleased, 2026-10-07
 
@@ -475,7 +475,7 @@ Release history for individual plugins. See [PLUGIN_VERSIONS.md](PLUGIN_VERSIONS
 
 - Pin the longitudinal command before drivetrain checks. If IPC publication overtakes the captured SDK frame, obtain at most one actual replacement truck observation and fully validate the pinned command against it. Reuse the same observation through forward-ratio, continuous-hold and physical output checks; preserve the ahead predicate, original times, identity checks and final write deadline.
 - Keep exact compared command/truck receipts, original capture and retry timing in the existing bounded fault/journal export. Do not replace the fault header with later telemetry. Pack fixed-key receipts losslessly within unchanged memory budgets; normal commands add no routine retry payload.
-- Verify both automatic modes, repeated races, stale/future/foreign inputs, expiry during reread and existing red/wait/green cycles through actual Controller mapping writes. Steering (16 cases) and longitudinal comfort (12 cases) are numerically unchanged. See [PHASE7_COMMAND_OBSERVATION_PAIRING_20261007.md](PHASE7_COMMAND_OBSERVATION_PAIRING_20261007.md). No plugin implementation or version changes; ETS2 confirmation remains open.
+- Verify both automatic modes, repeated races, stale/future/foreign inputs, expiry during reread and existing red/wait/green cycles through actual Controller mapping writes. Steering (16 cases) and longitudinal comfort (12 cases) are numerically unchanged. See `PHASE7_COMMAND_OBSERVATION_PAIRING_20261007.md` ([Phase 7](PHASE7_FINAL_RESULTS.md)). No plugin implementation or version changes; ETS2 confirmation remains open.
 
 ## Core/application changes — unreleased, 2026-10-06
 
@@ -483,7 +483,7 @@ Release history for individual plugins. See [PLUGIN_VERSIONS.md](PLUGIN_VERSIONS
 - Lock the qualified signal head when continuous braking starts on yellow as well as red. Preserve same-head/passage/lifecycle green confirmation and other-stop clearance checks through repeated supported wait/restart cycles.
 - Evaluate all observed protective crossing candidates on the unchanged directed local reference, retaining the stronger existing brake. Bound actor/edge work and compact diagnostic attribution; missing producer freshness and coverage remain explicit and cannot authorize entry or stop release.
 - Decode truck control fields from one bounded immutable SDK image after equal-copy checks, rejecting partial/nonfinite reads. Preserve its original acquisition time; retain an accepted sample only during a detected copy overlap within its existing age limit. Pause, inactive game and true loss still revoke authority.
-- Production counterexamples, unchanged steering/comfort benchmarks and unproven historical SDK/collision causes: [PHASE7_JOINT_STOP_TRAFFIC_20261006.md](PHASE7_JOINT_STOP_TRAFFIC_20261006.md).
+- Production counterexamples, unchanged steering/comfort benchmarks and unproven historical SDK/collision causes: `PHASE7_JOINT_STOP_TRAFFIC_20261006.md` ([Phase 7](PHASE7_FINAL_RESULTS.md)).
 
 - Support the producer-timed `traffic_signal` leaf in the bounded decision-refresh contract. Preserve continuous service braking while waiting for replacement decisions; reject missing, expired, foreign-head/lifecycle/passage and retimestamped-frame evidence without extending the original signal lease.
 - Retain authored prefab-curve semaphore IDs and invalidate schema-13 caches which lack them. Prepare qualified control entries from the unchanged directed LanePath and existing world/elevation transform.
@@ -492,14 +492,14 @@ Release history for individual plugins. See [PLUGIN_VERSIONS.md](PLUGIN_VERSIONS
 - Derive a stop target before the complete directed passage, labelled as unverified painted-line geometry with a 6 m unmeasured front allowance and 2 m stand-off deducted once. Missing known-entry control data constrains approach as unknown and cannot be replaced by geometric green.
 - Feed the existing longitudinal flow a distance/response-aware stop constraint. Permit a fresh positive same-passage brake request to decrease while moving without interrupting the acknowledged chain; retain stationary/unknown hold and all safety checks.
 - Preserve the qualified passage through green confirmation and bounded restart. Latch actual directed-entry overrun to refuse automatic restart; preserve the prior stationary-red holding limitation and existing toll ownership.
-- Preserve derived-target fields in the existing bounded combined export without changing journal/chunk limits or granting runtime authority. Offline evidence and limitations: [PHASE7_PREFAB_SIGNAL_BINDING_20261006.md](PHASE7_PREFAB_SIGNAL_BINDING_20261006.md).
+- Preserve derived-target fields in the existing bounded combined export without changing journal/chunk limits or granting runtime authority. Offline evidence and limitations: `PHASE7_PREFAB_SIGNAL_BINDING_20261006.md` ([Phase 7](PHASE7_FINAL_RESULTS.md)).
 
 ## Core/application fixes — unreleased, 2026-10-05
 
 - Retain the same fresh locked signal head across passage of the SDK reference within a bounded 20 m backward lookup, and preserve its lock through the existing bounded restart handoff. Keep ahead-only acquisition, authority, lifecycle, placement, ambiguity and green-generation checks.
 - Label signal distance as SDK-reference-to-head with unverified stop-line geometry; preserve it in the existing compact diagnostic receipt. Do not invent a painted line or vehicle-front offset.
 - Record the last protective ACC target ID, status and explicit unconfirmed flag in the existing first-fault details without replacing original identity/time evidence.
-- Paired offline reproduction and remaining physical-entry/stop-line limitations: [PHASE7_TRAFFIC_APPROACH_AND_SIGNAL_20261005.md](PHASE7_TRAFFIC_APPROACH_AND_SIGNAL_20261005.md).
+- Paired offline reproduction and remaining physical-entry/stop-line limitations: `PHASE7_TRAFFIC_APPROACH_AND_SIGNAL_20261005.md` ([Phase 7](PHASE7_FINAL_RESULTS.md)).
 
 - Propagate the original limiting input's deadline provenance through effective longitudinal dependencies; do not let empty optional traffic or nonbinding higher limits expire unrelated fresh drive decisions.
 - Use one activation/route-bound, finite zero-drive refresh transition in Autopilot and Engine. Retain the original evidence times and 500 ms limits, refuse expired pedals, and stop safely if a required producer does not recover within the fixed bound.
@@ -507,18 +507,18 @@ Release history for individual plugins. See [PLUGIN_VERSIONS.md](PLUGIN_VERSIONS
 - Preserve the existing acknowledged forward-started service-brake chain during refresh, including moving planned braking before stationary hold. Never seed a new stationary brake edge or manipulate parking brake.
 - Retain compact original deadline receipts in the existing bounded pedal journal and first-fault details. Restore explicit fields on reading/export; keep the same allocation/event limits and quiet logging.
 - Attribute route-candidate expiry to the actual consumed Map projection and an explicitly unverified receiver budget. Do not fabricate traffic producer acquisition time, generation or coverage.
-- Offline reproduction, cadence comparison and remaining live limitations: [PHASE7_LONGITUDINAL_HANDOFF_20261005.md](PHASE7_LONGITUDINAL_HANDOFF_20261005.md). Core changes do not release unchanged Map or Controller components.
+- Offline reproduction, cadence comparison and remaining live limitations: `PHASE7_LONGITUDINAL_HANDOFF_20261005.md` ([Phase 7](PHASE7_FINAL_RESULTS.md)). Core changes do not release unchanged Map or Controller components.
 
 ## Core/application fixes — unreleased, 2026-10-04
 
 - Check the producer-timed red signal and longitudinal launch restrictions before a stationary propulsion probe. Keep a driver-held request explicitly pending with zero SDK pedals; this is not autonomous stationary holding or an active autopilot claim.
 - Transfer a confirmed, moving launch handoff to the existing planned service-brake arbitration without a release-all gap. Preserve active continuous waiting, locked-head green clearance and bounded restart.
-- Display active supported signal waiting as “Čakám na zelenú”; display stationary activation without a forward-started brake witness as requiring the driver to hold the vehicle. See [PHASE7_JOINT_LIFECYCLE_RELIABILITY_20261004.md](PHASE7_JOINT_LIFECYCLE_RELIABILITY_20261004.md) for the remaining stationary-hold blocker and reproduced lease budgets.
+- Display active supported signal waiting as “Čakám na zelenú”; display stationary activation without a forward-started brake witness as requiring the driver to hold the vehicle. See `PHASE7_JOINT_LIFECYCLE_RELIABILITY_20261004.md` ([Phase 7](PHASE7_FINAL_RESULTS.md)) for the remaining stationary-hold blocker and reproduced lease budgets.
 - Keep the planned service-stop witness independent of passive diagnostic truncation. Retain only fixed consumed fields; real joint ACC/DrivePolicy/signal inputs must not erase brake continuity evidence.
 - Seed the existing continuous service-brake state from an actual positive planned brake write during the already validated, bounded moving zero-ratio transition. Do not authorize anonymous neutral, stationary re-press, reverse or expired launch.
 - Compact identical metadata within an immutable pedal-journal decision, restoring explicit fields on reading/export. Account for shared provenance once while preserving the 64 KB/128-event limits and ordered paired writes.
 - Preserve the current simple/real-automatic launch, signal clearance contract, steering behavior and 500 ms freshness checks. Core-only changes do not bump unchanged plugin versions.
-- Verification and live limitations: [PHASE7_SIGNAL_LIFECYCLE_REGRESSION_20261004.md](PHASE7_SIGNAL_LIFECYCLE_REGRESSION_20261004.md).
+- Verification and live limitations: `PHASE7_SIGNAL_LIFECYCLE_REGRESSION_20261004.md` ([Phase 7](PHASE7_FINAL_RESULTS.md)).
 
 ## Map
 
@@ -531,12 +531,12 @@ Release history for individual plugins. See [PLUGIN_VERSIONS.md](PLUGIN_VERSIONS
 
 - Select the most restrictive existing distance/speed curve envelope over the unchanged preview samples, so a sharper distant apex cannot hide an earlier bend. Supply actual SDK speed at both Map production query sites; preserve geometric-only callers.
 - Preserve LanePath, lateral controller, steering scheduling, freshness limits and the existing topology-specific 35 km/h roundabout ceiling. Ordinary roads receive no global roundabout cap.
-- Earlier curve-entry restriction is verified offline; uniform jerk improvement and actual physical entry speeds remain unverified. See [PHASE7_TRAFFIC_APPROACH_AND_SIGNAL_20261005.md](PHASE7_TRAFFIC_APPROACH_AND_SIGNAL_20261005.md).
+- Earlier curve-entry restriction is verified offline; uniform jerk improvement and actual physical entry speeds remain unverified. See `PHASE7_TRAFFIC_APPROACH_AND_SIGNAL_20261005.md` ([Phase 7](PHASE7_FINAL_RESULTS.md)).
 
 ### 1.0.6 — 2026-10-04
 
 - Add directed roundabout entry distance to the immutable longitudinal profile using existing LanePath turn events and calculation progress. Preserve curvature, geometry and original SDK times; ordinary prefabs receive no roundabout cap.
-- Offline evidence and live limitations: [PHASE7_LEASE_AND_ROUNDABOUT_20261004.md](PHASE7_LEASE_AND_ROUNDABOUT_20261004.md).
+- Offline evidence and live limitations: `PHASE7_LEASE_AND_ROUNDABOUT_20261004.md` ([Phase 7](PHASE7_FINAL_RESULTS.md)).
 
 ### 1.0.5 — 2026-10-04
 
@@ -861,7 +861,7 @@ and dependency compatibility checks remain planned, not implemented.
 - Reject absent/zero/sentinel and duplicated actor IDs with four bounded original source-slot/pose examples; equal values never authorize content-based deduplication. Preserve receiver time as receiver time, not producer freshness.
 - Keep the exact required traffic cause/frame/time/context in existing fault and automatic incident exports using priority immutable receipts inside unchanged budgets. No extra SDK/IPC reads, new collector or per-tick INFO output.
 - Revoke longitudinal authority when the SCS connection fails during physical output; do not publish failed writes as applied commands. This separate backend defect was reproduced offline, not attributed to the historical traffic refusal.
-- See [PHASE7_TRAFFIC_AVAILABILITY_20261010.md](PHASE7_TRAFFIC_AVAILABILITY_20261010.md): the retained earlier optional traffic packet is not the missing first rejected AP snapshot. The historical native actor cause and game outcome remain unverified. Plugin implementations/versions and DLL are unchanged.
+- See `PHASE7_TRAFFIC_AVAILABILITY_20261010.md` ([Phase 7](PHASE7_FINAL_RESULTS.md)): the retained earlier optional traffic packet is not the missing first rejected AP snapshot. The historical native actor cause and game outcome remain unverified. Plugin implementations/versions and DLL are unchanged.
 ## ACC
 
 ### 1.3.6 — unreleased, 2026-10-16

@@ -37,6 +37,16 @@ _BASE = INDEX_URL.rsplit("/", 1)[0]  # .../raw/main
 # that previously invoked ETS2LA/maps and produced invalid 1.60 data from a
 # parser whose newest supported format is 1.59.
 COMPATIBILITY_DATASETS = {
+    "ets2-1.62": {
+        "game": "ETS2", "version": "1.62", "game_version": "1.62",
+        "content": "Base game + official map DLC",
+        "source": "trucklib-required", "parser": "TruckLib (format 907)",
+    },
+    "promods-2.85": {
+        "game": "ETS2", "version": "1.62", "game_version": "1.62",
+        "mod": "ProMods", "mod_version": "2.85",
+        "source": "trucklib-required", "parser": "TruckLib (format 907)",
+    },
     "ets2-1.61": {
         "game": "ETS2", "version": "1.61", "game_version": "1.61",
         "content": "Base game + official map DLC",
