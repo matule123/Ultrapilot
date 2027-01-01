@@ -859,16 +859,23 @@ class UpdateCheckerWidget(QWidget):
         launch ``python main.py``."""
         try:
             from PyQt6.QtCore import QProcess
+            app_base = _app_base()
             if getattr(sys, "frozen", False):
                 # Frozen: re-launch the exe itself (updated files are on disk).
-                QProcess.startDetached(sys.executable, [])
+                started, _ = QProcess.startDetached(sys.executable, [], app_base)
             else:
                 # Source: run python with main.py from the project base.
-                main_py = os.path.join(_app_base(), "main.py")
-                QProcess.startDetached(sys.executable, [main_py])
+                main_py = os.path.join(app_base, "main.py")
+                started, _ = QProcess.startDetached(sys.executable, [main_py], app_base)
+            if started:
+                logging.info("update restart: replacement process launched.")
+                QApplication_exit()
+                return
         except Exception as e:
-            logging.error("restart failed: %s", e)
-        QApplication_exit()
+            logging.error("update restart: launch raised %s.", type(e).__name__)
+        else:
+            logging.error("update restart: Qt could not start the replacement process.")
+        self.status_lbl.setText("Aktualizácia je nainštalovaná. Automatický reštart zlyhal.")
 
 
 def _app_base():

@@ -486,6 +486,8 @@ def prepare_update(progress_cb=None, target_commit=None) -> bool:
         # or content-encoded representation.
         response = _download_archive(requests.get, target)
         if response.status_code != 200:
+            logging.warning("update download: archive request returned HTTP %s.",
+                            response.status_code)
             if progress_cb:
                 progress_cb(1.0, "Sťahovanie zlyhalo (HTTP "
                             + str(response.status_code) + ")")
@@ -533,6 +535,8 @@ def prepare_update(progress_cb=None, target_commit=None) -> bool:
         with open(manifest_tmp, "w", encoding="utf-8") as stream:
             json.dump(manifest, stream, ensure_ascii=False)
         os.replace(manifest_tmp, manifest_path)
+        logging.info("update validation: staged %s with %d runtime files.",
+                     _display_commit(target) or "main", file_count)
         if progress_cb:
             progress_cb(1.0, _format_prepared_update_size(manifest))
         return True
@@ -618,6 +622,8 @@ def install_prepared_update(progress_cb=None) -> bool:
         if not ok:
             return False
         mark_update_startup_notice()
+        logging.info("update install: applied %s.",
+                     _display_commit(info.get("target_commit")) or "main")
         for path in (archive_path, manifest_path):
             try:
                 os.remove(path)

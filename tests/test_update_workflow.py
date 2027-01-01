@@ -4,6 +4,7 @@ import shutil
 import unittest
 import uuid
 import zipfile
+from types import SimpleNamespace
 from unittest import mock
 
 from PyQt6.QtTest import QTest
@@ -12,6 +13,28 @@ from PyQt6.QtWidgets import QApplication
 from core import update_check
 from UI.splash import BootSplash
 from UI.update_widget import UpdateCheckerWidget, UpdateConfirmDialog
+
+
+class UpdateRestartTests(unittest.TestCase):
+    def test_failed_spawn_keeps_current_ui_open_and_reports_failure(self):
+        state = SimpleNamespace(status_lbl=mock.Mock())
+        process = SimpleNamespace(startDetached=mock.Mock(return_value=(False, 0)))
+        with (mock.patch("PyQt6.QtCore.QProcess", process),
+              mock.patch("UI.update_widget.QApplication_exit") as quit_app):
+            UpdateCheckerWidget._restart(state)
+        quit_app.assert_not_called()
+        state.status_lbl.setText.assert_called_once_with(
+            "Aktualizácia je nainštalovaná. Automatický reštart zlyhal.")
+
+    def test_successful_spawn_exits_current_ui(self):
+        state = SimpleNamespace(status_lbl=mock.Mock())
+        process = SimpleNamespace(startDetached=mock.Mock(return_value=(True, 123)))
+        with (mock.patch("PyQt6.QtCore.QProcess", process),
+              mock.patch("UI.update_widget._app_base", return_value="C:/Trial"),
+              mock.patch("UI.update_widget.QApplication_exit") as quit_app):
+            UpdateCheckerWidget._restart(state)
+        self.assertEqual(process.startDetached.call_args.args[2], "C:/Trial")
+        quit_app.assert_called_once()
 
 
 def update_archive():
