@@ -1833,6 +1833,215 @@ class RoadNetwork:
             self._lane_id_index[segment.lane_id] = segment
         return segment, ""
 
+    def _shared_prefix_tail(self, instance, position, histories, outgoing, make_segment):
+        """Prove a single directed remainder without identifying the entrance."""
+        if len({s.start_uid for s, _ in histories}) < 2:
+            return None
+        same_prefab = (outgoing.kind == "prefab"
+                       and tuple(outgoing.prefab_instance or ()) == (instance,))
+        if outgoing.kind != "road" and not same_prefab:
+            return None
+        uid = outgoing.start_uid
+        shared = self._forced_prefab_tail(
+            instance, position, histories, uid, make_segment)
+        if shared is None and outgoing.kind == "road":
+            # The rolling GPS window already starts at a physical exit.
+            # A fork toward a different exit need not split this lane match.
+            shared = self._forced_prefab_tail(
+                instance, position, histories, uid, make_segment,
+                gps_exit=True)
+        if shared is None or outgoing.kind == "prefab":
+            # The current lane is known even if the GPS asks to enter this
+            # same junction again. Selection must prove the next connection.
+            return shared
+        continuations = [lane for lane in self._build_lane_segments(outgoing.segment_index)
+                         if lane.start_uid == uid and lane.end_uid == outgoing.end_uid
+                         and self._lane_boundary_is_continuous(shared, lane)]
+        if len(continuations) != 1:
+            logging.info("Prefix %s curves %s rejected: %d continuous lanes "
+                         "on directed GPS edge %s -> %s",
+                         instance[0], shared.connector_curve_indices,
+                         len(continuations), uid, outgoing.end_uid)
+            return None
+        return shared
+
+    def _forced_prefab_tail(self, instance, position, histories, uid,
+                            make_segment, *, gps_exit=False):
+        """Intersect exact directed histories, never just nearby polylines."""
+        data = self._prefab_lane_data[instance[0]]
+        curves = data["curves"]
+        paths = [s.connector_curve_indices for s, _ in histories]
+        if any(len(set(path)) != len(path)
+               or not self._curve_chain_is_valid(data, path) for path in paths):
+            return None
+
+        # Exact curve identity on this placement, stopping at the last fork.
+        # The approach to a fork is shared geometry but still has two futures.
+        reverse = []
+        for indices in zip(*(reversed(path) for path in paths)):
+            if len(set(indices)) != 1:
+                break
+            index = indices[0]
+            expected = (reverse[-1],) if reverse else ()
+            if not gps_exit and tuple(curves[index]["next_lines"]) != expected:
+                break
+            reverse.append(index)
+        tail = tuple(reversed(reverse))
+        if len(tail) < 2:  # terminal projection was already checked
+            logging.debug("Prefix %s: no unique directed suffix before exit %s",
+                          instance[0], uid)
+            return None
+        outputs = data["nodes"][instance[1].index(uid)].get("output_lanes", ())
+        if outputs.count(tail[-1]) != 1:
+            return None
+        points = self._prefab_curve_chain_3d(instance, tail)
+        if len(points) < 2:
+            return None
+        # Same anchor convention as terminal curves. Neither UID describes
+        # a traversed inlet. build_lane_path trims this at the live projection.
+        shared = make_segment(uid, tail, points)
+        local = LaneLocator._project(position, shared)
+        if local is None or not 0.0 < local[1].s < points[-1].s:
+            logging.debug("Prefix %s: projection outside forced curves %s",
+                          instance[0], tail)
+            return None
+        for segment, projection in histories:
+            offset = len(segment.centerline) - len(points)
+            if (offset <= 0 or projection[2] != offset + local[2]
+                    or any((a.x, a.y, a.z) != (b.x, b.y, b.z)
+                           for a, b in zip(segment.centerline[offset:], points))):
+                return None
+        if gps_exit and not self._unique_prefab_exit(data, tail, outputs):
+            return None
+        return shared
+
+    @staticmethod
+    def _unique_prefab_exit(lane_data, tail, outputs):
+        """Check directed continuations from the current curve to this GPS port."""
+        curves = lane_data["curves"]
+        all_outputs = {index for node in lane_data["nodes"]
+                       for index in node["output_lanes"]}
+        pending = [(tail[0],)]
+        solution = False
+        # Revisiting a curve would add a lap. Compare simple paths, including
+        # paths absent from the nearby inlet histories. Fail closed on budget.
+        for _ in range(512):
+            if not pending:
+                return solution
+            path = pending.pop()
+            index = path[-1]
+            if index in all_outputs:
+                if index in outputs:
+                    if path != tail or solution:
+                        return False
+                    solution = True
+                continue
+            for successor in curves[index]["next_lines"]:
+                if (not 0 <= successor < len(curves)
+                        or index not in curves[successor]["prev_lines"]):
+                    return False
+                if successor not in path:
+                    pending.append(path + (successor,))
+        return False
+
+    def _gps_prefab_start(self, edge, position, *, alternatives=None):
+        """Prove a unique current lane on the first GPS pair, after a merge."""
+        nearby = []
+        limit = LaneLocatorConfig().max_lateral_m
+        for instance in edge.prefab_instance or ():
+            for indices in self._prefab_parallel_lane_options(
+                    instance, edge.start_uid, edge.end_uid):
+                points = self._prefab_curve_chain_3d(instance, indices)
+                if len(points) < 2:
+                    return None  # An unmeasurable alternative is not excluded.
+                lane = self._make_prefab_lane_segment(edge, instance, indices, points)
+                projection = LaneLocator._project(position, lane)
+                if projection is None:
+                    return None
+                if projection[0] <= limit:
+                    nearby.append((lane, projection))
+        if len(nearby) == 1:
+            return nearby[0][0]
+        if not nearby or len(edge.prefab_instance) != 1:
+            return None
+        instance = edge.prefab_instance[0]
+        # GPS identifies the pair, but does not prove which inlet or lap
+        # was traversed. Store only curves downstream of the final fork.
+        shared = self._forced_prefab_tail(
+            instance, position, nearby, edge.end_uid,
+            lambda _, ids, pts: self._make_prefab_lane_segment(
+                edge, instance, ids, pts))
+        if shared is not None or alternatives is None:
+            return shared
+
+        # A split can already be behind us while both branches are still
+        # within the lateral gate. Let LaneLocator test their actual headings.
+        # Collapse an extra lap only when it inserts a loop between the
+        # same prefix and suffix, with the truck still on that prefix.
+        paths = [lane.connector_curve_indices for lane, _ in nearby]
+        if (len({ids[0] for ids in paths}) != 1
+                or any(len(ids) < 2 for ids in paths)):
+            return None
+        entry = self._prefab_curve_chain_3d(instance, paths[0][:1])
+        if len(entry) < 2 or any(p[2] < len(entry) - 1 for _, p in nearby):
+            return None
+        direct = []
+        for lane, projection in nearby:
+            path = lane.connector_curve_indices
+            for other, local in nearby:
+                short = other.connector_curve_indices
+                if (len(short) >= len(path) or local != projection
+                        or other.centerline[-1].s >= .75 * lane.centerline[-1].s):
+                    continue
+                split = next((i for i, ids in enumerate(zip(short, path))
+                              if ids[0] != ids[1]), len(short))
+                if (0 < split < len(short) and path[split - len(short):] == short[split:]
+                        and projection[2] < len(self._prefab_curve_chain_3d(
+                            instance, short[:split])) - 1):
+                    break
+            else:
+                direct.append((lane, projection))
+        # Never choose between exits sharing the same current geometry.
+        if (len({lane.connector_curve_indices[1] for lane, _ in direct}) == len(direct)
+                and len({(p[1].x, p[1].y, p[1].z) for _, p in direct}) == len(direct)):
+            alternatives.extend(lane for lane, _ in direct)
+        return None
+
+    def _prefab_reentry_failure(self, edge, lane):
+        """A terminal output is not an inlet of the same PPD placement."""
+        if (lane.start_uid != lane.end_uid or lane.end_uid != edge.start_uid
+                or not lane.connector_curve_indices
+                or len(edge.prefab_instance or ()) != 1):
+            return None
+        instance, = edge.prefab_instance
+        token, uids = instance[:2]
+        if token != lane.lane_id.prefab_token or min(uids) != lane.lane_id.road_uid:
+            return None
+        output = lane.connector_curve_indices[-1]
+        curves = self._prefab_lane_data.get(token, {}).get("curves", ())
+        if not (0 <= output < len(curves)) or "next_lines" not in curves[output]:
+            return "missing prefab output geometry at GPS start", {}
+        if curves[output]["next_lines"]:
+            return None
+        # The absence of a directed link is decisive. Measure the closest
+        # entrance for diagnostics only, never to choose a new lane.
+        options = self._parallel_segments_for_edge(edge, lane)
+        if not options:
+            return "missing prefab connector geometry at GPS start", {}
+        entries = sorted({s.connector_curve_indices[0] for s in options})
+        source = lane.centerline[-1]
+        target = min((s.centerline[0] for s in options),
+                     key=lambda p: math.hypot(p.x-source.x, p.y-source.y, p.z-source.z))
+        reason = (f"no directed topological path from output {output} to entries "
+                  f"{entries} on GPS edge {edge.start_uid} -> {edge.end_uid}")
+        return reason, {
+            "gap_m": math.dist((source.x, source.y, source.z),
+                               (target.x, target.y, target.z)),
+            "elevation_jump_m": abs(source.y-target.y),
+            "heading_jump_deg": math.degrees(abs(
+                (source.heading-target.heading+math.pi) % (2*math.pi)-math.pi)),
+        }
+
     def route_prefix_lane_segments_near(self, position, gps_uids,
                                         radius=28.0, register=True):
         """Return nearby proven prefab lanes entering the first GPS UID.
@@ -1840,7 +2049,7 @@ class RoadNetwork:
         The rolling game GPS can drop the junction entrance before the truck
         has physically left the preceding prefab. Only directed PPD connector
         chains ending at the first authoritative UID are eligible. If several
-        already-passed histories have converged onto the same terminal curve,
+        already-passed histories have converged onto one proven suffix,
         that current curve is one lane and is deduplicated accordingly.
         """
         gps_uids = tuple(_uid(value) for value in gps_uids if _uid(value))
@@ -1857,8 +2066,8 @@ class RoadNetwork:
         if first_distinct_pair is None:
             return ()
         pair_index, start_uid, end_uid = first_distinct_pair
-        if self._classify_corridor_edge(
-                start_uid, end_uid, pair_index) is None:
+        outgoing = self._classify_corridor_edge(start_uid, end_uid, pair_index)
+        if outgoing is None:
             # A prefix entering the first UID belongs to this GPS route only
             # when the route's first outgoing connectivity is also proven.
             return ()
@@ -1903,6 +2112,8 @@ class RoadNetwork:
                     points, connector_curve_indices=indices,
                     gps_uids=frozenset((route_start_uid,)))
 
+            candidates = []
+            histories = {}
             for start_uid in uids:
                 if start_uid == route_start_uid:
                     continue
@@ -1969,13 +2180,27 @@ class RoadNetwork:
                                 and terminal_projection[0]
                                     <= projected[0] + 1e-6):
                             segment = terminal_segment
-                    lane_id = segment.lane_id
-                    if lane_id in seen_lanes:
-                        continue
-                    seen_lanes.add(lane_id)
-                    if register:
-                        self._lane_id_index[lane_id] = segment
-                    result.append(segment)
+                    if (option not in sibling_options
+                            and segment.connector_curve_indices == option
+                            and projected[0] <= acquisition_limit):
+                        histories.setdefault(option[-1], []).append((segment, projected))
+                    else:
+                        candidates.append(segment)
+            for group in histories.values():
+                shared = self._shared_prefix_tail(
+                    instance, position, group, outgoing, make_segment)
+                if shared is None:
+                    candidates.extend(segment for segment, _ in group)
+                else:
+                    candidates.append(shared)
+            for segment in candidates:
+                lane_id = segment.lane_id
+                if lane_id in seen_lanes:
+                    continue
+                seen_lanes.add(lane_id)
+                if register:
+                    self._lane_id_index[lane_id] = segment
+                result.append(segment)
         return tuple(result)
 
     def gps_prefab_lane_segments_near(self, position, gps_uids, radius=28.0,
@@ -2028,8 +2253,8 @@ class RoadNetwork:
             # prove parallel lanes at the same directed entry/exit UIDs. A
             # truck already inside the sibling is too far from its entrance
             # for _prefab_lane_segment's entry-continuity selection. Expose
-            # only one uniquely near PPD sibling to the normal LaneLocator
-            # gates; never use a nearby sibling on a later route arm.
+            # only a unique lane or a proven common remainder to the normal
+            # LaneLocator gates. Never substitute a later route arm.
             if pair_index != first_pair_index:
                 continue
             acquisition_limit = LaneLocatorConfig().max_lateral_m
@@ -2039,26 +2264,15 @@ class RoadNetwork:
                    if (projection := LaneLocator._project(
                            position, candidate)) is not None):
                 continue
-            nearby_siblings = {}
-            for instance in edge.prefab_instance or ():
-                for indices in self._prefab_parallel_lane_options(
-                        instance, start_uid, end_uid):
-                    points = self._prefab_curve_chain_3d(instance, indices)
-                    if len(points) < 2:
-                        continue
-                    candidate = self._make_prefab_lane_segment(
-                        edge, instance, indices, points)
-                    projected = LaneLocator._project(position, candidate)
-                    if (projected is not None
-                            and projected[0] <= acquisition_limit):
-                        nearby_siblings[candidate.lane_id] = candidate
-            if len(nearby_siblings) == 1:
-                candidate = next(iter(nearby_siblings.values()))
-                if candidate.lane_id not in seen:
-                    seen.add(candidate.lane_id)
-                    if register:
-                        self._lane_id_index[candidate.lane_id] = candidate
-                    result.append(candidate)
+            alternatives = []
+            candidate = self._gps_prefab_start(edge, position, alternatives=alternatives)
+            for candidate in (candidate,) if candidate is not None else alternatives:
+                if candidate.lane_id in seen:
+                    continue
+                seen.add(candidate.lane_id)
+                if register:
+                    self._lane_id_index[candidate.lane_id] = candidate
+                result.append(candidate)
         return tuple(result)
 
     def _graph_lane_segment(self, edge, previous):
@@ -2926,6 +3140,25 @@ class RoadNetwork:
                                     in self._prefab_parallel_lane_options(
                                         instance, edge.start_uid, edge.end_uid)
                                     for instance in edge.prefab_instance or ()))
+                if not selected and matched_lane is not None:
+                    failure = self._prefab_reentry_failure(edge, matched_lane)
+                    if failure:
+                        reason, geometry = failure
+                        observe_failure(
+                            gps_uid_index=edge.gps_pair_index, gps_uid=edge.start_uid,
+                            geometry=geometry, prefab_token=matched_lane.lane_id.prefab_token,
+                            lane_id_before=lane_id_payload(matched_lane.lane_id))
+                        return (), reason
+                    if (not proven_start and matched_lane.start_uid == edge.start_uid
+                            and matched_lane.end_uid == edge.end_uid
+                            and matched_lane.connector_curve_indices):
+                        # A shortened chain is not a full inlet-to-outlet path.
+                        # Re-prove its exact geometry on this GPS pair.
+                        point = start_match.point
+                        proven_start = matched_lane == self._gps_prefab_start(
+                            edge, (point.x, point.y, point.z))
+                        if not proven_start:
+                            return (), "unconfirmed lane on first GPS prefab edge"
                 if proven_start:
                     current, reason = matched_lane, ""
                 else:
@@ -3277,6 +3510,96 @@ class RoadNetwork:
                         True, "", self._lane_path_revision,
                         int(expected_first_gps_pair_index))
 
+    def _rejoin_neighbours(self, previous, pair_index, first):
+        """Directed graph candidates with actual 3-D lane continuity."""
+        uid = previous.end_uid
+        # The forward/backward tables describe local item orientations.
+        # A prefab can change that orientation. Recheck each outgoing road
+        # against its directed lane, never against undirected adjacency.
+        for target in set(self.fwd.get(uid, ())).union(self.bwd.get(uid, ())):
+            if target in (uid, previous.start_uid) or target not in self.nodes:
+                continue
+            edge = self._classify_corridor_edge(uid, target, pair_index)
+            if edge is None:
+                continue
+            if edge.kind == "road":
+                lanes = self._build_lane_segments(edge.segment_index)
+            elif not first and edge.kind == "prefab":
+                lane, _ = self._prefab_lane_segment(
+                    edge, previous.lane_index, previous.centerline[-1],
+                    register=False, allow_parallel_sibling=True)
+                lanes = (lane,) if lane else ()
+            else:
+                continue  # No graph-only chords or re-entry from an output.
+            for lane in lanes:
+                if lane.start_uid != uid or lane.end_uid != target:
+                    continue
+                if edge.kind == "road":
+                    graph = self.fwd if lane.direction > 0 else self.bwd
+                    if target not in graph.get(uid, ()):
+                        continue
+                if self._lane_boundary_is_continuous(previous, lane):
+                    yield edge, lane
+
+    def _rejoin_first_pair(self, corridor, active):
+        """Bridge just the blocked first pair. Never infer a GPS destination."""
+        first = corridor.edges[0]
+        goal = first.end_uid
+        forbidden = set(corridor.gps_uids[first.gps_pair_index + 2:]) - {goal}
+        # Only the confirmed outgoing road can seed the search. Even a
+        # shorter route must not select between indistinguishable exits.
+        exits = list(self._rejoin_neighbours(active, first.gps_pair_index, True))
+        if len(exits) != 1:
+            cause = "ambiguous" if exits else "no continuous directed"
+            return (), f"{cause} road exit at UID {first.start_uid}"
+        # Uniform cost on directed lanes, not UIDs. Keep equal alternatives
+        # until the shortest complete route is known, never break ties by ID.
+        queue = [(0.0, 0, (), active)]
+        best = {}
+        serial = 0
+        solution = ()
+        shortest = math.inf
+        dead_end = None
+        while queue:
+            cost, _, steps, previous = heapq.heappop(queue)
+            if cost > shortest:
+                break
+            if previous.end_uid == goal:
+                if solution and steps != solution:
+                    return (), f"ambiguous directed routes to GPS UID {goal}"
+                solution, shortest = steps, cost
+                continue
+            if steps:
+                last, lane_id = steps[-1]
+                if cost > best[last.start_uid, last.end_uid, lane_id]:
+                    continue
+                exits = tuple(self._rejoin_neighbours(previous, first.gps_pair_index, False))
+                if not exits and dead_end is None:
+                    dead_end = previous.end_uid
+            for edge, lane in exits:
+                if (edge.end_uid in forbidden or edge.end_uid == first.start_uid
+                        or any(e.end_uid == edge.end_uid for e, _ in steps)):
+                    continue
+                length = lane.centerline[-1].s - lane.centerline[0].s
+                if not math.isfinite(length) or length <= 0:
+                    continue
+                distance = cost + length
+                key = (edge.start_uid, edge.end_uid, lane.lane_id)
+                if distance > best.get(key, math.inf) or distance > shortest:
+                    continue
+                best[key] = distance
+                serial += 1
+                if serial > 12000:  # Same search ceiling as _route_bridge.
+                    return (), "directed rejoin search budget exhausted"
+                chain = steps + ((edge, lane.lane_id),)
+                heapq.heappush(queue, (distance, serial, chain, lane))
+        if not solution:
+            reason = f"no continuous directed rejoin to GPS UID {goal}"
+            if dead_end is not None:
+                reason += f". First dead end at UID {dead_end}"
+            return (), reason
+        return solution, ""
+
     def build_lane_path(self, gps_uids, position, heading, altitude=None,
                         previous_match=None, start_match=None,
                         diagnostics=None, speed_mps=0.0):
@@ -3379,10 +3702,32 @@ class RoadNetwork:
             if len(matching_edges) == 1 and matching_edges[0] > 0:
                 selection_corridor = replace(
                     corridor, edges=corridor.edges[matching_edges[0]:])
+        rejoin = ()
+        failure = ""
+        first = corridor.edges[0]
+        if (selection_corridor is corridor and active_lane is not None
+                and first.kind == "prefab"
+                and first.end_uid == corridor.gps_uids[first.gps_pair_index + 1]):
+            # Only a proven terminal output and a measured, disconnected
+            # inlet qualify. Missing prefab geometry must still fail closed.
+            blocked = self._prefab_reentry_failure(first, active_lane)
+            if blocked and blocked[1]:
+                rejoin, failure = self._rejoin_first_pair(corridor, active_lane)
+                if rejoin:
+                    # Preserve the SDK window. As for a sparse GPS pair, every
+                    # intermediate edge belongs to the original pair index.
+                    selection_corridor = replace(
+                        corridor, edges=tuple(e for e, _ in rejoin) + corridor.edges[1:])
         selection_failure = {}
         segments, reason = self.select_lane_sequence(
             selection_corridor, match, failure_details=selection_failure,
             speed_mps=speed_mps)
+        if failure:
+            reason = f"{reason}. {failure}"
+        if rejoin and not reason:
+            if tuple(s.lane_id for s in segments[:len(rejoin)]) != tuple(
+                    lane_id for _, lane_id in rejoin):
+                reason = "unconfirmed lane change on directed GPS rejoin"
         if reason:
             if diagnostics is not None:
                 edge_index = min(len(segments), max(
@@ -3424,6 +3769,7 @@ class RoadNetwork:
             safe_diagnostic_call(diagnostics, "finish_phase",
                                  "select_lane_sequence", details={
                 "segment_count": len(segments),
+                "rejoin_uids": [edge.end_uid for edge, _ in rejoin],
                 "lane_ids": [str(segment.lane_id) for segment in segments],
                 "lane_changes": selection_failure.get(
                     "lane_changes", ()),
