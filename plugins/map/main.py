@@ -446,6 +446,23 @@ class Plugin(BasePlugin):
             result['roundabout_entry_distance_m'] = min(distances)
         return result
 
+    @staticmethod
+    def _active_turn_speed_profile(route, snapshot, profile, progress, speed):
+        if progress is None:
+            return profile
+        for event in snapshot.get("turn_events", ()):
+            if event.get("kind") != "prefab":
+                continue
+            try:
+                start = float(event["start_s_m"])
+                end = float(event["end_s_m"])
+            except (KeyError, TypeError, ValueError):
+                continue
+            if start <= progress < end:
+                profile = route.retain_turn_curve_profile(
+                    profile, progress, start, end, speed)
+        return profile
+
     def _turn_events_payload(self, lane_path):
         """Publish one semantic event for each proven route manoeuvre.
 
@@ -3229,9 +3246,12 @@ class Plugin(BasePlugin):
                         actuator_calibration.failure_reason))
                 curve_profile = route.curve_profile_ahead(pos, heading,
                     curve_preview_horizon_m(speed, self.sdk.get("acc_target_speed")), speed)
+                progress = ((getattr(route, 'last_steering_debug', {}) or {})
+                            .get('tracking_progress_m'))
+                curve_profile = self._active_turn_speed_profile(
+                    route, snapshot, curve_profile, progress, speed)
                 curve_profile = self._roundabout_speed_profile(
-                    snapshot, curve_profile, (getattr(route, 'last_steering_debug', {})
-                                             or {}).get('tracking_progress_m'))
+                    snapshot, curve_profile, progress)
                 # Safety: if the truck is far from the snapped path (wrong map
                 # dataset, or we're off-road on a ferry / car park), the CTE is
                 # huge and Stanley saturates to full-lock. Detect that and

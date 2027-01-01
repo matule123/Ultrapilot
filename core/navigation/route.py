@@ -927,6 +927,29 @@ class Route:
             "horizon_m": float(horizon),
         }
 
+    def retain_turn_curve_profile(self, profile, progress, start, end, speed_ms):
+        """Retain the tightest passed curvature until the mapped turn ends."""
+        if (not all(math.isfinite(value) for value in (progress, start, end))
+                or not 0.0 <= start <= progress < end
+                or end - start > 400.0):
+            return profile
+        from core.longitudinal import curve_speed_envelope
+        count = int((progress - start) / CURVE_PROFILE_STEP_M)
+        # Anchor the samples to the turn, so passing the apex never discards
+        # it while the truck is still on the same connector.
+        signed = max((self._curvature_at_progress(start + step * CURVE_PROFILE_STEP_M)
+                      for step in range(count + 1)), key=abs)
+        if abs(signed) < 1e-9:
+            return profile
+        radius = 1.0 / abs(signed)
+        held_limit, _ = curve_speed_envelope(radius, 0.0, speed_ms)
+        preview_limit, _ = curve_speed_envelope(
+            profile["radius_m"], profile["distance_m"], speed_ms)
+        if held_limit >= preview_limit:
+            return profile
+        return dict(profile, radius_m=radius, distance_m=0.0,
+                    signed_curvature=signed)
+
     def cross_track_error(self, idx: int, pos: Point) -> float:
         """Signed perpendicular distance from ``pos`` to the segment at ``idx``.
 
