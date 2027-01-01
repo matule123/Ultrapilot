@@ -166,6 +166,7 @@ class RoadNetwork:
         self._prefab_grid = {}   # spatial index of placed prefab instances
         self._prefab_pairs = {}  # unordered endpoint UID pair -> prefab instances
         self._prefab_ownership = {}
+        self._placed_signal_heads = None
         self._missing_prefab_pairs = {}  # endpoint pair -> missing PPD tokens
         self._prefab_lane_data = {}  # token -> dataset lane/curve connectivity
         self._prefab_map_polygons = {}  # token -> Truckermudgeon map polygons
@@ -453,6 +454,15 @@ class RoadNetwork:
                       "_prefab_map_polygons", "loaded"):
                 setattr(self, k, data.get(k, getattr(self, k)))
             self.loaded = bool(data.get("loaded", True))
+            from core.navigation.prefab_signal_heads import PlacedSignalHeads, read_templates
+            templates = data.get("_signal_head_templates")
+            try:
+                if templates is None:
+                    descriptions = _find_json(data_dir, "prefabDescriptions")
+                    templates = read_templates(_loadf(descriptions)) if descriptions else {}
+                self._placed_signal_heads = PlacedSignalHeads(self, templates)
+            except (OSError, KeyError, TypeError, ValueError, IndexError):
+                logging.warning("road_network: authored signal heads unavailable")
             logging.info("road_network: loaded from cache (%d nodes, %d fwd).",
                          len(self.nodes), len(self.fwd))
             return True
@@ -485,6 +495,8 @@ class RoadNetwork:
                     "_prefab_grid": self._prefab_grid,
                     "_prefab_pairs": self._prefab_pairs,
                     "_prefab_ownership": self._prefab_ownership,
+                    "_signal_head_templates": (self._placed_signal_heads.templates
+                                               if self._placed_signal_heads else {}),
                     "_missing_prefab_pairs": self._missing_prefab_pairs,
                     "_prefab_lane_data": self._prefab_lane_data,
                     "_prefab_map_polygons": self._prefab_map_polygons,
@@ -549,7 +561,8 @@ class RoadNetwork:
                 """
                 return _forward_vector(transform)
 
-            for raw in _loadf(desc_path):
+            descriptors = _loadf(desc_path)
+            for raw in descriptors:
                 curves = []
                 lane_curves = []
                 for curve in raw.get("navCurves", ()):
@@ -708,6 +721,12 @@ class RoadNetwork:
                     for j in range(i + 1, len(uids)):
                         pair = (min(uids[i], uids[j]), max(uids[i], uids[j]))
                         self._prefab_pairs.setdefault(pair, []).append(instance)
+            from core.navigation.prefab_signal_heads import PlacedSignalHeads, read_templates
+            try:
+                self._placed_signal_heads = PlacedSignalHeads(self, read_templates(descriptors))
+            except (KeyError, TypeError, ValueError, IndexError):
+                self._placed_signal_heads = None
+                logging.warning("road_network: authored signal heads unavailable")
             logging.info("road_network: loaded %d prefab types / %d endpoint pairs",
                          len(self._prefab_desc), len(self._prefab_pairs))
         except Exception as error:
@@ -716,6 +735,7 @@ class RoadNetwork:
             self._prefab_grid.clear()
             self._prefab_pairs.clear()
             self._prefab_ownership.clear()
+            self._placed_signal_heads = None
             self._missing_prefab_pairs.clear()
             self._prefab_lane_data.clear()
             self._prefab_map_polygons.clear()

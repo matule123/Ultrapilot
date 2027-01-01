@@ -25,6 +25,7 @@ def prepare_signal_passages(network, path):
         route.prepare([[p.x,p.y,p.z] for p in path.points], 'preparation')
     except ValueError as error:
         return dict(result, status='unavailable', blockers=[str(error)])
+    scoped_instances = {}
     for segment_index, segment in enumerate(path.segments):
         token = segment.lane_id.prefab_token
         if token in (None, 'graph'):
@@ -78,6 +79,7 @@ def prepare_signal_passages(network, path):
             result['blockers'].append('directed passage entrance unavailable');continue
         ownership=(getattr(network,'_prefab_ownership',{}) or {}).get(instance) or {}
         if ownership:
+            scoped_instances[instance] = None
             scope=dict(ownership,entry_xyz=[entry_curve[0].x,entry_curve[0].y,entry_curve[0].z],
                 entry_heading_rad=entry_curve[0].heading)
             if scope not in result['route_scopes']:
@@ -114,6 +116,9 @@ def prepare_signal_passages(network, path):
             if len(result['passages']) > MAX_PASSAGES:
                 return dict(result,status='unavailable',passages=[],blockers=['passage capacity exceeded'])
     result['passages'].sort(key=lambda p:(p['entry_progress_m'],p['passage_key']))
+    index = getattr(network, '_placed_signal_heads', None)
+    if index is not None:
+        result['authored_heads'] = index.for_route(scoped_instances)
     if result['blockers']:
         result['status']='partial'
     return result

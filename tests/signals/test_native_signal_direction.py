@@ -54,7 +54,7 @@ def authored_heads():
     return raw,results
 
 
-def scoped_bytes(now, generation, frame, heads):
+def scoped_bytes(now, generation, frame, heads, *, map_only=False):
     tuples = [(h['x'],h['y'],h['z'],h['yaw'],h['id'],
                {'red':2,'green':8,'yellow':1}[h['color']]) for h in heads]
     fields = list(LAYOUT.unpack(signal_bytes(now,generation,frame,tuples)))
@@ -68,6 +68,9 @@ def scoped_bytes(now, generation, frame, heads):
     fields[1:4] = [0x33535055,3,SCOPED_LAYOUT.size]
     owners = b''
     for h in heads:
+        if map_only:
+            owners += bytes(OWNER_LAYOUT.size)
+            continue
         nodes=h['owner_node_uids']
         owners += OWNER_LAYOUT.pack(h['owner_prefab_uid'],*nodes,*([0]*(6-len(nodes))),
                                     h['owner_origin_index'],h['instance_slot'],1)
@@ -156,13 +159,22 @@ def test_same_place_uncertain_inputs_do_not_grant_green(tmp_path,fault):
 
 
 @pytest.mark.parametrize('mode',[0,3])
-def test_actual_place_foreign_green_then_own_red_hold_green_backend(flow,tmp_path,mode):
+@pytest.mark.parametrize('map_only',[False,True])
+def test_actual_place_foreign_green_then_own_red_hold_green_backend(flow,tmp_path,mode,map_only):
     # Full native publication -> reader -> planner/ACC -> AP -> Engine ->
     # real Controller/test mapping. Fresh SDK response is an explicit model.
     with patch('tests.signals.test_signal_coverage.actual_path',side_effect=place):
         values,_=real_flow(flow,tmp_path,0,mode,scoped=True)
     state,truck,engine,ap,tick,n,clock,writes,collected=values
     raw,heads=authored_heads(); path,plan=place(tmp_path); entry=path.points[0]
+    if map_only:
+        lane = state.get('lane_trajectory')
+        lane['signal_passages']['authored_heads'] = [
+            dict(group=h['id'], pose=[h[k] for k in ('x','y','z','yaw')],
+                 prefab_uid=h['owner_prefab_uid'], native_node_uids=h['owner_node_uids'],
+                 origin_node_index=h['owner_origin_index']) for h in heads]
+        from core.ipc.shared_state import lane_publication_batch
+        state.update_batch(lane_publication_batch({'lane_trajectory':lane}))
     generation=[20]
     def step(gear,speed,*,green=False,foreign_only=False,traffic_brake=0.,missing=False):
         # Same one-metre terminal gap under the current reference convention.
@@ -175,7 +187,8 @@ def test_actual_place_foreign_green_then_own_red_hold_green_backend(flow,tmp_pat
         generation[0]+=1
         lights=[] if missing else [dict(heads[1],color='green')]
         if not foreign_only and not missing:lights.append(dict(heads[3],color='green' if green else 'red'))
-        engine._signal_reader.buffer=scoped_bytes(clock[0],generation[0],actual['sdkFrameTimeUs'],lights)
+        engine._signal_reader.buffer=scoped_bytes(
+            clock[0],generation[0],actual['sdkFrameTimeUs'],lights,map_only=map_only)
         engine._signal_reader.mapping_size=SCOPED_LAYOUT.size
         signal=engine._signal_observation(actual,context(state))
         light=signal.get('candidate') if signal.get('valid') else signal.get('stop_candidate')
@@ -190,6 +203,9 @@ def test_actual_place_foreign_green_then_own_red_hold_green_backend(flow,tmp_pat
         red=step(4,4.)
         assert red['valid'] and red['candidate']['id']==1
         assert red['candidate']['color']=='red'
+        if map_only:
+            assert red['candidate']['binding_basis']=='map_authored_head_and_directed_group'
+            assert red['candidate']['ownership_valid'] is False
         start=len(writes)
         for speed in (2.,.7,.2,.04,0.,0.):
             step(0 if mode==0 and speed<.05 else 4,speed)

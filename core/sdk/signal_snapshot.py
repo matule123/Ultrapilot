@@ -11,6 +11,7 @@ import time
 from core.sdk.existing_mapping import ExistingMapping
 from core.sdk.ets2la_data import ETS2LAData
 from core.acc_following import RouteLeadSelector
+from core.navigation.prefab_signal_heads import MAX_ROUTE_HEADS, close_pose
 
 LAYOUT = struct.Struct('<IIIIQQQdII1920sI')
 SIZE = LAYOUT.size
@@ -43,7 +44,7 @@ def compact(signal):
             'passage_key','stop_target_kind','entry_progress_m','entry_xyz',
             'front_allowance_m','junction_standoff_m','front_geometry_status','head_observed','binding_basis',
             'scope_schema','owner_prefab_uid','owner_node_uids','owner_origin_index','instance_slot',
-            'ownership_valid','id_basis') if k in candidate}
+            'ownership_valid','id_basis','map_owner') if k in candidate}
     missing=signal.get('stop_candidate')
     if missing:
         result['stop_candidate']={k:missing[k] for k in ('id','color','x','y','z','passage_key','distance',
@@ -55,7 +56,7 @@ def compact(signal):
         result['unassigned_candidate'] = {k:signal['unassigned_candidate'][k] for k in
             ('id','x','y','z','yaw','color','distance','distance_basis',
              'scope_schema','owner_prefab_uid','owner_node_uids','owner_origin_index',
-             'instance_slot','ownership_valid','id_basis')
+             'instance_slot','ownership_valid','id_basis','map_owner')
             if k in signal['unassigned_candidate']}
     return result
 
@@ -200,6 +201,8 @@ class RouteSignalSelector:
                 result.update(valid=False, relevance='detected_only_unassigned',
                     reason='authored directed signal passage unavailable; detection only')
                 return self._coverage(result, snapshot, ego[1])
+            if snapshot.get('valid'):
+                snapshot = self._attach_map_owners(snapshot, passages)
             assigned = self._prefab_candidate(snapshot, passages, authority, ego[1])
             if assigned is not None:
                 if not snapshot.get('valid'):
@@ -276,7 +279,7 @@ class RouteSignalSelector:
                 return result
             assigned_progress = None
             if assigned is not None:
-                if assigned.get('binding_basis')=='native_prefab_owner_and_directed_group':
+                if assigned.get('scope_schema')==1:
                     assigned_progress=assigned['entry_progress_m']
                 else:
                     projected = self.route._project(dict(assigned,yaw=_control_heading(assigned)),
@@ -291,11 +294,16 @@ class RouteSignalSelector:
                     continue  # The actually qualified observation, not another group.
                 owned=[]
                 owned_records=[]
+                map_controls = []
                 if head.get('scope_schema')==1 and isinstance(self._passages,dict):
                     records=self._passages.get('passages',())
                     if isinstance(records,(list,tuple)) and len(records)<=128:
                         for passage in records:
-                            if not self._native_owner_matches(head,passage):continue
+                            if not self._owner_matches(head,passage):continue
+                            if head.get('map_owner'):
+                                map_controls.append(passage.get('semaphore_id'))
+                                if passage.get('semaphore_id') not in (None, head['id']):
+                                    continue
                             yaw_delta=(_control_heading(head)-passage['controlled_heading_rad']+math.pi)%(2*math.pi)-math.pi
                             position=passage['entry_progress_m']
                             if abs(yaw_delta)<=math.pi/4 and progress+.5<=position<=high:
@@ -303,13 +311,15 @@ class RouteSignalSelector:
                                 owned_records.append(passage)
                 if owned:
                     if (assigned and head['id']==assigned['id'] and head['color']==assigned['color']
-                            and head.get('owner_prefab_uid')==assigned.get('owner_prefab_uid')
-                            and head.get('owner_node_uids')==assigned.get('owner_node_uids')
-                            and head.get('owner_origin_index')==assigned.get('owner_origin_index')):
+                            and self._same_owner(head,assigned)):
                         continue  # Same scoped control group, another physical lamp.
                     entry=min(owned_records,key=lambda p:(p['entry_progress_m'],p['passage_key']))
-                    conflicts.append((min(owned),head,'sdk_reference_to_unassigned_native_passage_entry',entry))
+                    basis = ('sdk_reference_to_unassigned_map_passage_entry' if head.get('map_owner')
+                             else 'sdk_reference_to_unassigned_native_passage_entry')
+                    conflicts.append((min(owned),head,basis,entry))
                     continue
+                if map_controls and None not in map_controls and head['id'] not in map_controls:
+                    continue  # An authored head for a different group at this placement.
                 scopes=(self._passages or {}).get('route_scopes') if isinstance(self._passages,dict) else None
                 if (head.get('scope_schema')==1 and head.get('ownership_valid')
                         and self._passages.get('status')=='prepared'
@@ -399,6 +409,55 @@ class RouteSignalSelector:
             and {_uid(v) for v in light.get('owner_node_uids',())}==set(passage.get('native_node_uids',()))
             and light.get('owner_origin_index')==passage.get('origin_node_index'))
 
+    @staticmethod
+    def _attach_map_owners(snapshot, plan):
+        """Associate only a unique authored pose, with the same live group ID."""
+        heads = plan.get('authored_heads', ()) if isinstance(plan, dict) else ()
+        lights = snapshot.get('lights', ())
+        if (not isinstance(heads, (list, tuple)) or not 0 < len(heads) <= MAX_ROUTE_HEADS
+                or not isinstance(lights, (list, tuple)) or len(lights) > 40):
+            return snapshot
+        by_group = {}
+        for head in heads:
+            by_group.setdefault(head['group'], []).append(head)
+        resolved = []
+        for light in lights:
+            if (light.get('scope_schema') == 1 and not light.get('ownership_valid')
+                    and light.get('id_basis') == 'prefab_segment_instance_id'
+                    and light.get('owner_prefab_uid') == 0 and not light.get('owner_node_uids')):
+                pose = tuple(float(light[key]) for key in ('x', 'y', 'z', 'yaw'))
+                matches = [head for head in by_group.get(light['id'], ())
+                           if close_pose(pose, head['pose'])]
+                if len(matches) == 1:
+                    owner = matches[0]
+                    light = dict(light, map_owner={key: owner[key] for key in (
+                        'prefab_uid', 'native_node_uids', 'origin_node_index')})
+            resolved.append(light)
+        return dict(snapshot, lights=resolved)
+
+    @classmethod
+    def _owner_matches(cls, light, passage):
+        if light.get('ownership_valid'):
+            return cls._native_owner_matches(light, passage)
+        owner = light.get('map_owner')
+        return bool(owner and owner['prefab_uid']
+                    and all(owner[key] == passage.get(key) for key in owner))
+
+    @staticmethod
+    def _same_owner(first, second):
+        def identity(light):
+            owner = light.get('map_owner')
+            if owner:
+                return (owner['prefab_uid'], frozenset(owner['native_node_uids']),
+                        owner['origin_node_index'])
+            if light.get('ownership_valid'):
+                return (light['owner_prefab_uid'], frozenset(light['owner_node_uids']),
+                        light['owner_origin_index'])
+            return None
+
+        owner = identity(first)
+        return owner is not None and owner == identity(second)
+
     def _prefab_candidate(self, snapshot, plan, authority, progress):
         if not isinstance(plan,dict) or plan.get('schema_version') != 1 or plan.get('status') not in ('prepared','partial'):
             raise ValueError('prefab signal metadata unavailable or unsupported')
@@ -455,8 +514,17 @@ class RouteSignalSelector:
                 continue
             native=light.get('scope_schema')==1
             if native:
-                if not self._native_owner_matches(light,passage):
+                if not self._owner_matches(light,passage):
                     continue
+                if light.get('map_owner'):
+                    # Several controls on the same directed segment cannot
+                    # be cleared by a match to just one of their heads.
+                    groups = {p['semaphore_id'] for p in records
+                              if p.get('instance_node_uids') == passage.get('instance_node_uids')
+                              and p.get('curve_indices') == passage.get('curve_indices')
+                              and p['entry_progress_m'] == passage['entry_progress_m']}
+                    if groups != {passage['semaphore_id']}:
+                        continue
             yaw=_control_heading(light)
             control_heading=passage.get('controlled_heading_rad',heading) if native else heading
             delta=(yaw-control_heading+math.pi)%(2*math.pi)-math.pi
@@ -475,11 +543,21 @@ class RouteSignalSelector:
             remaining = dict(plan, passages=choices[1:])
             return self._prefab_candidate(snapshot, remaining, authority, progress)
         if len(matches)>1 and all(m.get('scope_schema')==1 for m in matches):
-            if len({m.get('color') for m in matches})==1:
+            if any(m.get('map_owner') for m in matches):
+                if (len({(m.get('color'), m.get('state')) for m in matches}) == 1
+                        and all(isinstance(m.get('time_left'), (int, float))
+                                and math.isfinite(m['time_left']) and m['time_left'] >= 0
+                                for m in matches)):
+                    matches = [min(matches, key=lambda m: (m['time_left'], m['x'], m['y'], m['z']))]
+            elif len({m.get('color') for m in matches})==1:
                 matches=[min(matches,key=lambda m:(m['x'],m['y'],m['z']))]
         if len(matches)!=1:
             raise ValueError('prefab semaphore ID missing or spatially ambiguous')
         self._observed_controls.add(passage['passage_key'])
         self._stop_target=target
-        return dict(matches[0],**{k:v for k,v in target.items() if k not in ('id','x','y','z')},head_observed=True,
-            binding_basis='native_prefab_owner_and_directed_group' if matches[0].get('scope_schema')==1 else 'legacy_id_pose_heuristic')
+        selected = matches[0]
+        basis = ('map_authored_head_and_directed_group' if selected.get('map_owner')
+                 else 'native_prefab_owner_and_directed_group' if selected.get('scope_schema')==1
+                 else 'legacy_id_pose_heuristic')
+        return dict(selected,**{k:v for k,v in target.items() if k not in ('id','x','y','z')},
+                    head_observed=True,binding_basis=basis)
