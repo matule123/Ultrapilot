@@ -2404,6 +2404,62 @@ class Plugin(BasePlugin):
     def _publish_road_type(self, pos):
         self._publish_road_constraint(pos, getattr(self, '_road_type_observation', {}) or {})
 
+    def _confirmed_road_class(self, pos, observation, binding):
+        """Use only the current route occurrence, never an adjacent arm."""
+        path = getattr(self, "_lane_path", None)
+        match = getattr(self, "_lane_match", None)
+        identity = getattr(self, "_lane_authority_identity", None)
+        if (not getattr(self, "_lane_localization_current", False)
+                or not match or not getattr(path, "valid", False)
+                or not identity or not binding[4] or not binding[6]
+                or self._lane_revision != binding[5]
+                or identity != (binding[4], binding[4], binding[6], *binding[1:4])):
+            return None
+        xyz = observation.get("tractor_position")
+        if (not isinstance(xyz, (list, tuple)) or len(xyz) != 3
+                or tuple(pos) != (xyz[0], xyz[2])):
+            return None
+        hits = [i for i, lane in enumerate(path.segments)
+                if lane.lane_id == match.lane_id]
+        if len(hits) != 1:
+            return None
+        index = hits[0]
+        lane = path.segments[index]
+        # Preparation may have received a different frame. Confirm the
+        # actual publication pose against the same directed 3-D lane.
+        from core.navigation.lane_model import LaneLocator, LaneLocatorConfig
+        limits = LaneLocatorConfig()
+        projection = LaneLocator._project(xyz, lane)
+        heading = observation.get("tractor_heading")
+        if (projection is None or heading is None
+                or not projection[0] <= limits.max_lateral_m
+                or not abs(xyz[1] - projection[1].y) <= limits.max_vertical_m
+                or not abs((heading - projection[1].heading + math.pi)
+                           % (2 * math.pi) - math.pi) <= limits.max_heading_rad):
+            return None
+        looks = self.road_net.road_looks
+        if lane.lane_id.prefab_token is None:
+            return looks.get(lane.road_look_token)
+        if index == 0 or index + 1 == len(path.segments):
+            return None
+        before, after = path.segments[index - 1], path.segments[index + 1]
+        if (not lane.connector_curve_indices
+                or before.lane_id.prefab_token or after.lane_id.prefab_token
+                or not self.road_net._lane_boundary_is_continuous(before, lane)
+                or not self.road_net._lane_boundary_is_continuous(lane, after)):
+            return None
+        entry, exit_look = looks.get(before.road_look_token), looks.get(after.road_look_token)
+        if not entry or not exit_look:
+            return None
+        # Retain the lower class cap through any real transition.
+        return min((entry, exit_look), key=self._road_class_cap)
+
+    @staticmethod
+    def _road_class_cap(look):
+        return {"motorway": 90, "expressway": 80,
+                "local": 60 if look.get("lanes", 1) >= 2 else 50,
+                "dirt": 35}.get(look.get("type", "local"), 70)
+
     def _publish_road_constraint(self, pos, observation, *, reuse_prepared=False):
         """Classify the road under the truck and publish a speed cap.
 
@@ -2416,29 +2472,20 @@ class Plugin(BasePlugin):
             return
         from core.longitudinal import context, publish
         binding = context(self.sdk.shared_state)
-        prepared = getattr(self, '_prepared_road_class', None)
-        if (reuse_prepared and prepared and prepared[0] is net
-                and prepared[1] == tuple(pos)):
-            rt = prepared[2]
-        else:
-            # A changed real pose requires a new spatial classification. Never
-            # give the old-position cap the refreshed steering SDK timestamp.
-            rt = net.road_type_at(pos)
-            self._prepared_road_class = (net, tuple(pos), rt)
+        rt = self._confirmed_road_class(pos, observation, binding)
+        if not rt:
+            prepared = getattr(self, '_prepared_road_class', None)
+            if (reuse_prepared and prepared and prepared[0] is net
+                    and prepared[1] == tuple(pos)):
+                rt = prepared[2]
+            else:
+                rt = net.road_type_at(pos)
+                self._prepared_road_class = (net, tuple(pos), rt)
         if not rt:
             return
         rtype = rt.get("type", "local")
         lanes = rt.get("lanes", 1)
-        # Speed caps (km/h) per road class — tuned for a truck. Narrow/dirt
-        # sectors cap much lower than the posted limit would, because a truck
-        # physically can't take a single-lane dirt road at 90.
-        caps = {
-            "motorway": 90,
-            "expressway": 80,
-            "local": 60 if lanes >= 2 else 50,
-            "dirt": 35,
-        }
-        cap = caps.get(rtype, 70)
+        cap = self._road_class_cap(rt)
         xyz = observation.get("tractor_position")
         coherent = (isinstance(xyz, (list, tuple)) and len(xyz) == 3
                     and tuple(pos) == (xyz[0], xyz[2]))
