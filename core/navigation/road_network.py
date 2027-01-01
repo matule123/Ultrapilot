@@ -3005,6 +3005,44 @@ class RoadNetwork:
                 self._lane_id_index[segment.lane_id] = segment
         return rebuilt, lane_change_details, ""
 
+    def _prefab_continuation_on_corridor(self, previous, edges):
+        """Resolve a split only if one branch can follow the GPS window."""
+        budget = 256
+        states = [(None, previous)]
+        for edge in edges:
+            if edge.kind == "road":
+                lanes = [lane for lane in self._build_lane_segments(edge.segment_index)
+                         if lane.start_uid == edge.start_uid and lane.end_uid == edge.end_uid]
+            elif edge.kind == "prefab":
+                lanes = []
+                for instance in edge.prefab_instance or ():
+                    for indices in self._prefab_parallel_lane_options(
+                            instance, edge.start_uid, edge.end_uid):
+                        points = self._prefab_curve_chain_3d(instance, indices)
+                        if len(points) < 2:
+                            return None
+                        lanes.append(self._make_prefab_lane_segment(
+                            edge, instance, indices, points))
+            else:
+                return None
+            if not lanes:
+                return None
+            budget -= len(lanes) * len(states)
+            if budget < 0:
+                return None
+            next_states = {}
+            for first, source in states:
+                for lane in lanes:
+                    if not self._lane_boundary_is_continuous(source, lane):
+                        continue
+                    branch = lane if first is None else first
+                    next_states[branch, lane] = (branch, lane)
+            states = list(next_states.values())
+            if not states:
+                return None
+        choices = {first for first, _ in states}
+        return next(iter(choices)) if len(choices) == 1 else None
+
     def select_lane_sequence(self, corridor, start_match,
                              failure_details=None, speed_mps=0.0):
         """Select one continuous lane for every authoritative corridor edge."""
@@ -3167,6 +3205,12 @@ class RoadNetwork:
                         allow_parallel_sibling=(
                             not selected
                             or selected[-1].end_uid == edge.start_uid))
+                    if (current is None and selected
+                            and reason == "ambiguous prefab lane connector"):
+                        current = self._prefab_continuation_on_corridor(
+                            selected[-1], corridor.edges[edge_number:])
+                        if current is not None:
+                            self._lane_id_index[current.lane_id] = current
                 if current is None:
                     observe_failure(
                         gps_uid_index=edge.gps_pair_index,
