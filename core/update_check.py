@@ -34,6 +34,7 @@ _LATEST_COMMIT_INFO = {}
 REPO = "matule123/Ultrapilot"
 API_URL = f"https://api.github.com/repos/{REPO}/releases/latest"
 ARCHIVE_URL = f"https://github.com/{REPO}/archive/refs/heads/main.zip"
+GIT_REMOTE = f"https://github.com/{REPO}.git"
 
 
 def _update_cache_dir() -> str:
@@ -80,6 +81,43 @@ def _archive_request(target: str | None) -> tuple:
     headers.update(Accept="application/vnd.github+json",
                    Authorization=f"Bearer {token}")
     return f"https://api.github.com/repos/{REPO}/zipball/{ref}", headers
+
+
+def _rate_limited(response) -> bool:
+    return response.status_code == 429 or (response.status_code == 403 and (
+        response.headers.get("X-RateLimit-Remaining") == "0"
+        or bool(response.headers.get("Retry-After"))))
+
+
+def _download_archive(get, target: str | None):
+    url, headers = _archive_request(target)
+    response = get(url, timeout=180, stream=True, headers=headers)
+    if "Authorization" in headers and _rate_limited(response):
+        response.close()
+        logging.info("update download: trying the public archive after API rate limiting.")
+        public_headers = {key: headers[key] for key in ("Cache-Control", "Accept-Encoding")}
+        return get(_archive_url_for_target(target), timeout=180, stream=True,
+                   headers=public_headers)
+    return response
+
+
+def _remote_main_commit() -> str | None:
+    """Query the public Git endpoint without prompting or passing an API token."""
+    ref = "refs/heads/main"
+    try:
+        result = subprocess.run(
+            ["git", "-c", "credential.helper=", "ls-remote", "--exit-code",
+             GIT_REMOTE, ref],
+            env={**os.environ, "GIT_TERMINAL_PROMPT": "0", "GCM_INTERACTIVE": "never"},
+            capture_output=True, text=True, timeout=8,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    except (OSError, subprocess.SubprocessError):
+        return None
+    fields = result.stdout.split()
+    if (result.returncode == 0 and len(fields) == 2 and fields[1] == ref
+            and re.fullmatch(r"[0-9a-fA-F]{40}", fields[0])):
+        return _display_commit(fields[0])
+    return None
 
 
 def _format_prepared_update_size(info: dict) -> str:
@@ -152,14 +190,13 @@ def git_commit() -> str:
 
 
 def latest_release() -> str | None:
-    """Latest release tag (without leading v/V) from GitHub, or None.
-
-    Falls back to the latest commit SHA on ``main`` when the repo has no
-    published releases (which is the common case during active development).
+    """Latest commit on ``main``, or a release tag when the API permits it.
 
     Never raises — on failure logs the reason and returns None so the caller
     can show a clear status instead of silently reporting „up to date“."""
     import requests
+    global _LATEST_COMMIT_INFO
+    _LATEST_COMMIT_INFO = {}
     headers = {"Accept": "application/vnd.github+json"}
     token = _github_token()
     if token:
@@ -171,7 +208,6 @@ def latest_release() -> str | None:
         rc = requests.get(f"https://api.github.com/repos/{REPO}/commits/main",
                           headers=headers, timeout=8)
         if rc.status_code == 200:
-            global _LATEST_COMMIT_INFO
             payload = rc.json() or {}
             message = (((payload.get("commit") or {}).get("message")) or "").strip()
             lines = [line.strip() for line in message.splitlines() if line.strip()]
@@ -182,7 +218,7 @@ def latest_release() -> str | None:
             }
             # Keep remote and local revisions identical in presentation and
             # comparison: one conventional seven-character short SHA.
-            return _display_commit(rc.json().get("sha", "")) or None
+            return _LATEST_COMMIT_INFO["sha"] or None
         elif rc.status_code == 401:
             logging.warning("update check: GitHub rejected the update token (HTTP 401). "
                             "Check GITHUB_TOKEN / GH_TOKEN.")
@@ -191,10 +227,19 @@ def latest_release() -> str | None:
             logging.warning("update check: %s@main not visible (HTTP 404). "
                             "Check the repository, branch and token Contents read access "
                             "(token configured: %s).", REPO, bool(token))
-        elif rc.status_code == 429 or (rc.status_code == 403 and
-                rc.headers.get("X-RateLimit-Remaining") == "0"):
+        elif _rate_limited(rc):
             logging.warning("update check: GitHub commits API rate-limited (HTTP %s).",
                             rc.status_code)
+            commit = _remote_main_commit()
+            if commit:
+                _LATEST_COMMIT_INFO = {
+                    "sha": commit, "title": "Aktualizácia UltraPilot", "description": "",
+                }
+            else:
+                logging.warning("update check: public Git lookup did not return main.")
+            # A second REST request may also be limited; an older release tag
+            # cannot establish whether the installation is current with main.
+            return commit
         else:
             logging.warning("update check: commits API returned HTTP %s.",
                             rc.status_code)
@@ -439,8 +484,7 @@ def prepare_update(progress_cb=None, target_commit=None) -> bool:
         # Pin SHA updates and request an identity-encoded, uncached response so
         # Content-Length describes this exact transfer rather than a stale CDN
         # or content-encoded representation.
-        url, headers = _archive_request(target)
-        response = requests.get(url, timeout=180, stream=True, headers=headers)
+        response = _download_archive(requests.get, target)
         if response.status_code != 200:
             if progress_cb:
                 progress_cb(1.0, "Sťahovanie zlyhalo (HTTP "
@@ -593,8 +637,7 @@ def _zip_update(progress_cb=None, target_commit=None) -> bool:
         import requests
         if progress_cb:
             progress_cb(0.1, "Sťahujem balík aktualizácie…")
-        url, headers = _archive_request(target_commit)
-        response = requests.get(url, timeout=180, stream=True, headers=headers)
+        response = _download_archive(requests.get, target_commit)
         if response.status_code != 200:
             if progress_cb:
                 progress_cb(1.0, "download HTTP " + str(response.status_code))
